@@ -822,8 +822,8 @@ export default function App() {
                       02. Bitrate Percentage Trend Notes
                     </h2>
                     <p className="text-xs text-[#6B5A70] mt-0.5">
-                      Paste percentage notes or Bitrate Change tables (bitrates column is ignored,
-                      percentages are extracted automatically).
+                      Lowering CRF adds bitrate (e.g. CRF 23 → 22 adds +12%). Paste notes or Up &amp;
+                      Down tables (bitrates column is ignored).
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1056,7 +1056,7 @@ export default function App() {
                       <tr className="border-b border-[#EFE2EF] text-[11px] font-semibold text-[#6B5A70]">
                         <th className="py-2 pr-2">CRF</th>
                         <th className="py-2 px-2 text-right">Predicted</th>
-                        <th className="py-2 px-2 text-right">Step Δ</th>
+                        <th className="py-2 px-2 text-right">Add (-1 CRF)</th>
                         <th className="py-2 pl-2 text-right">vs Target</th>
                       </tr>
                     </thead>

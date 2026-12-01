@@ -388,15 +388,27 @@ export function parseTrendText(
       return;
     }
 
+    // Remove CRF-direction phrases like "per crf decrease" or "via decrease of crf"
+    // before checking whether bitrate itself increases or decreases
+    const bitrateDirectionText = lower
+      .replace(
+        /(?:per|on|via|by|when|with|at)\s+(?:a\s+)?(?:crf\s+)?(?:decrease|decreasing|drop|dropping|lower|lowering|increase|increasing|raise|raising)(?:\s+of\s+crf|\s+in\s+crf)?/gi,
+        ' '
+      )
+      .replace(
+        /(?:decrease|decreasing|drop|dropping|lower|lowering|increase|increasing|raise|raising)\s+(?:of\s+|in\s+)?crf/gi,
+        ' '
+      );
+
     const absPct = Math.abs(signedPctNum);
     const hasExplicitMinus = signedPctNum < 0;
     const hasDecreaseWord =
-      /\b(decrease|decreases|decreasing|drop|drops|dropping|down|less|lower|reduce|reduces|reduction|smaller)\b/i.test(
-        lower
+      /\b(decrease|decreases|decreasing|drop|drops|dropping|down|less|lower|reduce|reduces|reduction|smaller|subtract|subtracts)\b/i.test(
+        bitrateDirectionText
       );
     const hasIncreaseWord =
-      /\b(increase|increases|increasing|gain|gains|up|higher|more|bigger|grow|grows|bump)\b/i.test(
-        lower
+      /\b(increase|increases|increasing|add|adds|adding|added|gain|gains|up|higher|more|bigger|grow|grows|bump|raise|raises)\b/i.test(
+        bitrateDirectionText
       );
 
     let direction: 'increase' | 'decrease' = 'increase';
