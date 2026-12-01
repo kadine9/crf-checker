@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F6F2F8;
+    color: #162B38;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #F4F6FA;
+    background-image:
+      radial-gradient(950px 580px at 6% 4%, rgba(251, 207, 232, 0.45), transparent 60%),
+      radial-gradient(1000px 600px at 94% 6%, rgba(165, 243, 252, 0.45), transparent 58%),
+      radial-gradient(900px 560px at 14% 72%, rgba(196, 181, 253, 0.28), transparent 60%),
+      radial-gradient(950px 560px at 88% 92%, rgba(167, 243, 208, 0.38), transparent 60%);
+    color: #162B38;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sticker-frame {
+  filter: drop-shadow(0 8px 16px rgba(139, 77, 128, 0.14));
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sticker-frame:hover {
+  filter: drop-shadow(0 12px 22px rgba(139, 77, 128, 0.2));
+}
+
+.sticker-key {
+  box-shadow: 0 2px 0 #D8C9DF;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
+}
+
+.sticker-key:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #D8C9DF;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes floatAlt {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.float-sticker-a {
+  animation: floatSlow 5.4s ease-in-out infinite;
+}
+
+.float-sticker-b {
+  animation: floatAlt 6.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-frame,
+  .sticker-key {
+    transition: none;
+  }
+  .float-sticker-a,
+  .float-sticker-b {
+    animation: none;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PearlCRF — Mermaid Ocean Sticker Calculator",
+  "description": "Mermaid ocean themed CRF and bitrate calculator with natural-language percentage trend parsing, measured anchor tables, and interactive CRF ladder curve.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
