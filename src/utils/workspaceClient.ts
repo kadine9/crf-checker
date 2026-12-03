@@ -71,6 +71,7 @@ export async function saveWorkspaceBySlug(params: {
   name?: string;
   state: WorkspaceCalculatorState;
   customApiBase?: string;
+  keepalive?: boolean;
 }): Promise<{ configured: boolean; workspace?: WorkspaceRecord }> {
   const cleanSlug = sanitizeWorkspaceSlug(params.slug);
   const res = await fetch(
@@ -81,6 +82,7 @@ export async function saveWorkspaceBySlug(params: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
+      keepalive: Boolean(params.keepalive),
       body: JSON.stringify({
         name: params.name,
         state: params.state,

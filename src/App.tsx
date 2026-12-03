@@ -116,6 +116,8 @@ const PRESETS: PresetScenario[] = [
 ];
 
 const CACHE_PREFIX = 'pearlcrf_ws_cache_';
+const LOCAL_WORKSPACES_KEY = 'pearlcrf_local_workspaces_v1';
+const LAST_ACTIVE_SLUG_KEY = 'pearlcrf_last_active_slug_v1';
 const API_BASE_KEY = 'pearlcrf_api_base_url';
 
 type FocusTarget =
@@ -151,7 +153,14 @@ function getInitialWorkspaceSlug(): string {
   if (typeof window === 'undefined') return 'default';
   const params = new URLSearchParams(window.location.search);
   const ws = params.get('workspace');
-  return ws ? sanitizeWorkspaceSlug(ws) : 'default';
+  if (ws) return sanitizeWorkspaceSlug(ws);
+  try {
+    const remembered = localStorage.getItem(LAST_ACTIVE_SLUG_KEY);
+    if (remembered) return sanitizeWorkspaceSlug(remembered);
+  } catch {
+    // Ignore storage errors
+  }
+  return 'default';
 }
 
 function getInitialApiBase(): string {
@@ -161,6 +170,44 @@ function getInitialApiBase(): string {
   } catch {
     return '';
   }
+}
+
+function loadLocalWorkspaces(activeSlug: string): WorkspaceSummary[] {
+  const fallbackName = activeSlug === 'default' ? 'Main Ocean Workspace' : activeSlug;
+  try {
+    const raw = localStorage.getItem(LOCAL_WORKSPACES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const clean = parsed
+          .filter(
+            (item): item is WorkspaceSummary =>
+              Boolean(item) &&
+              typeof item === 'object' &&
+              typeof (item as WorkspaceSummary).slug === 'string' &&
+              typeof (item as WorkspaceSummary).name === 'string'
+          )
+          .map((item) => ({
+            slug: sanitizeWorkspaceSlug(item.slug),
+            name: item.name,
+            updatedAt:
+              typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+          }));
+        if (clean.length > 0) {
+          if (!clean.some((w) => w.slug === activeSlug)) {
+            return [
+              { slug: activeSlug, name: fallbackName, updatedAt: new Date().toISOString() },
+              ...clean,
+            ];
+          }
+          return clean;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return [{ slug: activeSlug, name: fallbackName, updatedAt: new Date().toISOString() }];
 }
 
 function loadCachedState(slug: string): SavedState {
@@ -195,21 +242,21 @@ function loadCachedState(slug: string): SavedState {
   }
 }
 
+function buildSnapshotKey(slug: string, name: string, state: SavedState): string {
+  return `${slug}::${name}::${JSON.stringify(state)}`;
+}
+
 export default function App() {
   const initialSlug = useMemo(() => getInitialWorkspaceSlug(), []);
   const initial = useMemo(() => loadCachedState(initialSlug), [initialSlug]);
+  const initialWorkspaces = useMemo(() => loadLocalWorkspaces(initialSlug), [initialSlug]);
+  const initialMatchedName =
+    initialWorkspaces.find((w) => w.slug === initialSlug)?.name ||
+    (initialSlug === 'default' ? 'Main Ocean Workspace' : initialSlug);
 
   const [activeSlug, setActiveSlug] = useState<string>(initialSlug);
-  const [activeName, setActiveName] = useState<string>(
-    initialSlug === 'default' ? 'Main Ocean Workspace' : initialSlug
-  );
-  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([
-    {
-      slug: initialSlug,
-      name: initialSlug === 'default' ? 'Main Ocean Workspace' : initialSlug,
-      updatedAt: new Date().toISOString(),
-    },
-  ]);
+  const [activeName, setActiveName] = useState<string>(initialMatchedName);
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>(initialWorkspaces);
   const [allowedUrls, setAllowedUrls] = useState<AllowedWorkspaceUrl[]>([]);
   const [neonConfigured, setNeonConfigured] = useState<boolean>(false);
   const [customApiBase, setCustomApiBase] = useState<string>(() => getInitialApiBase());
@@ -234,8 +281,20 @@ export default function App() {
   const [focusTarget, setFocusTarget] = useState<FocusTarget>({ kind: 'target' });
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
-  const skipNextRemoteSaveRef = useRef<boolean>(true);
+  const initialSnapshot = useMemo(
+    () => buildSnapshotKey(initialSlug, initialMatchedName, initial),
+    [initialSlug, initialMatchedName, initial]
+  );
+  const lastRemoteSyncedSnapshotRef = useRef<string>(initialSnapshot);
   const hydratedSlugRef = useRef<string>(initialSlug);
+  const hasDirtyEditsSinceHydrateRef = useRef<boolean>(false);
+  const pendingFlushRef = useRef<{
+    slug: string;
+    name: string;
+    state: SavedState;
+    customApiBase?: string;
+    snapshot: string;
+  } | null>(null);
 
   const currentCalculatorState: SavedState = useMemo(
     () => ({
@@ -261,20 +320,40 @@ export default function App() {
     ]
   );
 
-  const applyStateObject = useCallback((next: SavedState) => {
-    skipNextRemoteSaveRef.current = true;
-    setRows(next.rows);
-    setTrendText(next.trendText);
-    setTargetBitrate(next.targetBitrate);
-    setMode(next.mode);
-    setInvertStandaloneDecrease(next.invertStandaloneDecrease);
-    setApplyMethod(next.applyMethod);
-    setSetStartCrf(next.setStartCrf);
-    setPinnedStickers(next.pinnedStickers);
-  }, []);
+  const applyStateObject = useCallback(
+    (next: SavedState, targetSlug?: string, targetName?: string) => {
+      if (targetSlug && targetName) {
+        lastRemoteSyncedSnapshotRef.current = buildSnapshotKey(targetSlug, targetName, next);
+      }
+      hasDirtyEditsSinceHydrateRef.current = false;
+      setRows(next.rows);
+      setTrendText(next.trendText);
+      setTargetBitrate(next.targetBitrate);
+      setMode(next.mode);
+      setInvertStandaloneDecrease(next.invertStandaloneDecrease);
+      setApplyMethod(next.applyMethod);
+      setSetStartCrf(next.setStartCrf);
+      setPinnedStickers(next.pinnedStickers);
+    },
+    []
+  );
 
-  // Sync ?workspace= query parameter cleanly in browser URL
+  // Persist local workspace directory + active slug in localStorage
   useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_WORKSPACES_KEY, JSON.stringify(workspaces));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [workspaces]);
+
+  // Sync ?workspace= query parameter and last active slug cleanly
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAST_ACTIVE_SLUG_KEY, activeSlug);
+    } catch {
+      // Ignore storage errors
+    }
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     if (activeSlug === 'default') {
@@ -289,6 +368,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     hydratedSlugRef.current = activeSlug;
+    hasDirtyEditsSinceHydrateRef.current = false;
 
     async function loadFromNeon() {
       try {
@@ -302,20 +382,31 @@ export default function App() {
           if (cancelled) return;
 
           if (wsRes.exists && wsRes.workspace) {
-            setActiveName(wsRes.workspace.name);
-            applyStateObject(wsRes.workspace.state);
+            if (!hasDirtyEditsSinceHydrateRef.current) {
+              setActiveName(wsRes.workspace.name);
+              applyStateObject(wsRes.workspace.state, activeSlug, wsRes.workspace.name);
+            }
           } else {
             const cached = loadCachedState(activeSlug);
             const fallbackName =
               activeSlug === 'default' ? 'Main Ocean Workspace' : activeSlug;
-            setActiveName(fallbackName);
-            applyStateObject(cached);
-            await saveWorkspaceBySlug({
+            if (!hasDirtyEditsSinceHydrateRef.current) {
+              setActiveName(fallbackName);
+              applyStateObject(cached, activeSlug, fallbackName);
+            }
+            const savedRes = await saveWorkspaceBySlug({
               slug: activeSlug,
               name: fallbackName,
               state: cached,
               customApiBase: customApiBase || undefined,
             });
+            if (savedRes.workspace) {
+              lastRemoteSyncedSnapshotRef.current = buildSnapshotKey(
+                activeSlug,
+                savedRes.workspace.name,
+                savedRes.workspace.state
+              );
+            }
           }
 
           const refreshedIndex = await fetchWorkspacesIndex(customApiBase || undefined);
@@ -345,21 +436,39 @@ export default function App() {
     };
   }, [activeSlug, customApiBase, applyStateObject]);
 
-  // Always cache locally, and debounce-save to NeonDB when configured
+  // Always auto-save immediately to localStorage, debounce-save to NeonDB, and flush on unload
   useEffect(() => {
+    const snapshot = buildSnapshotKey(activeSlug, activeName, currentCalculatorState);
+
     try {
       localStorage.setItem(
         `${CACHE_PREFIX}${activeSlug}`,
         JSON.stringify(currentCalculatorState)
       );
+      setWorkspaces((prev) => {
+        const now = new Date().toISOString();
+        const exists = prev.some((w) => w.slug === activeSlug);
+        return exists
+          ? prev.map((w) => (w.slug === activeSlug ? { ...w, name: activeName, updatedAt: now } : w))
+          : [{ slug: activeSlug, name: activeName, updatedAt: now }, ...prev];
+      });
     } catch {
       // Ignore storage errors
     }
 
-    if (skipNextRemoteSaveRef.current) {
-      skipNextRemoteSaveRef.current = false;
+    if (snapshot === lastRemoteSyncedSnapshotRef.current) {
+      pendingFlushRef.current = null;
       return;
     }
+
+    hasDirtyEditsSinceHydrateRef.current = true;
+    pendingFlushRef.current = {
+      slug: activeSlug,
+      name: activeName,
+      state: currentCalculatorState,
+      customApiBase: customApiBase || undefined,
+      snapshot,
+    };
 
     if (!neonConfigured) return;
 
@@ -372,6 +481,10 @@ export default function App() {
           state: currentCalculatorState,
           customApiBase: customApiBase || undefined,
         });
+        lastRemoteSyncedSnapshotRef.current = snapshot;
+        if (pendingFlushRef.current?.snapshot === snapshot) {
+          pendingFlushRef.current = null;
+        }
         if (res.workspace) {
           setWorkspaces((prev) => {
             const exists = prev.some((w) => w.slug === res.workspace!.slug);
@@ -386,14 +499,46 @@ export default function App() {
           });
         }
         setSaveFeedback('saved');
-        window.setTimeout(() => setSaveFeedback('idle'), 1500);
+        window.setTimeout(() => setSaveFeedback('idle'), 1400);
       } catch {
         setSaveFeedback('idle');
       }
-    }, 550);
+    }, 300);
 
     return () => window.clearTimeout(timer);
   }, [activeSlug, activeName, currentCalculatorState, neonConfigured, customApiBase]);
+
+  // Flush any pending NeonDB save using keepalive if user closes or refreshes right after typing
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const flushPending = () => {
+      const pending = pendingFlushRef.current;
+      if (!pending || !neonConfigured) return;
+      if (pending.snapshot === lastRemoteSyncedSnapshotRef.current) return;
+      lastRemoteSyncedSnapshotRef.current = pending.snapshot;
+      pendingFlushRef.current = null;
+      saveWorkspaceBySlug({
+        slug: pending.slug,
+        name: pending.name,
+        state: pending.state,
+        customApiBase: pending.customApiBase,
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPending();
+      }
+    };
+
+    window.addEventListener('pagehide', flushPending);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushPending);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [neonConfigured]);
 
   const parsedTrend = useMemo(
     () => parseTrendText(trendText, invertStandaloneDecrease),
@@ -539,16 +684,33 @@ export default function App() {
     const clean = sanitizeWorkspaceSlug(slug);
     const cached = loadCachedState(clean);
     const matched = workspaces.find((w) => w.slug === clean);
+    const resolvedName =
+      matched?.name || (clean === 'default' ? 'Main Ocean Workspace' : clean);
     setActiveSlug(clean);
-    setActiveName(matched?.name || (clean === 'default' ? 'Main Ocean Workspace' : clean));
-    applyStateObject(cached);
+    setActiveName(resolvedName);
+    applyStateObject(cached, clean, resolvedName);
   };
 
   const handleManualSave = async () => {
+    const snapshot = buildSnapshotKey(activeSlug, activeName, currentCalculatorState);
+    try {
+      localStorage.setItem(
+        `${CACHE_PREFIX}${activeSlug}`,
+        JSON.stringify(currentCalculatorState)
+      );
+      localStorage.setItem(LOCAL_WORKSPACES_KEY, JSON.stringify(workspaces));
+    } catch {
+      // Ignore storage errors
+    }
+
     if (!neonConfigured) {
-      setWorkspaceModalOpen(true);
+      lastRemoteSyncedSnapshotRef.current = snapshot;
+      pendingFlushRef.current = null;
+      setSaveFeedback('saved');
+      window.setTimeout(() => setSaveFeedback('idle'), 1400);
       return;
     }
+
     setSaveFeedback('saving');
     try {
       await saveWorkspaceBySlug({
@@ -557,8 +719,12 @@ export default function App() {
         state: currentCalculatorState,
         customApiBase: customApiBase || undefined,
       });
+      lastRemoteSyncedSnapshotRef.current = snapshot;
+      if (pendingFlushRef.current?.snapshot === snapshot) {
+        pendingFlushRef.current = null;
+      }
       setSaveFeedback('saved');
-      window.setTimeout(() => setSaveFeedback('idle'), 1500);
+      window.setTimeout(() => setSaveFeedback('idle'), 1400);
     } catch {
       setSaveFeedback('idle');
     }
@@ -571,6 +737,14 @@ export default function App() {
       name,
       updatedAt: new Date().toISOString(),
     };
+    try {
+      localStorage.setItem(
+        `${CACHE_PREFIX}${cleanSlug}`,
+        JSON.stringify(currentCalculatorState)
+      );
+    } catch {
+      // Ignore storage errors
+    }
     if (neonConfigured) {
       const res = await saveWorkspaceBySlug({
         slug: cleanSlug,
@@ -582,6 +756,12 @@ export default function App() {
         summary.updatedAt = res.workspace.updatedAt;
       }
     }
+    lastRemoteSyncedSnapshotRef.current = buildSnapshotKey(
+      cleanSlug,
+      name,
+      currentCalculatorState
+    );
+    hasDirtyEditsSinceHydrateRef.current = false;
     setWorkspaces((prev) => [summary, ...prev.filter((w) => w.slug !== cleanSlug)]);
     setActiveSlug(cleanSlug);
     setActiveName(name);
@@ -596,6 +776,11 @@ export default function App() {
         state: currentCalculatorState,
         customApiBase: customApiBase || undefined,
       });
+      lastRemoteSyncedSnapshotRef.current = buildSnapshotKey(
+        activeSlug,
+        name,
+        currentCalculatorState
+      );
     }
     setWorkspaces((prev) =>
       prev.map((w) => (w.slug === activeSlug ? { ...w, name } : w))
@@ -606,6 +791,11 @@ export default function App() {
     if (slug === 'default') return;
     if (neonConfigured) {
       await removeWorkspaceBySlug(slug, customApiBase || undefined);
+    }
+    try {
+      localStorage.removeItem(`${CACHE_PREFIX}${slug}`);
+    } catch {
+      // Ignore storage errors
     }
     setWorkspaces((prev) => prev.filter((w) => w.slug !== slug));
     if (activeSlug === slug) {
