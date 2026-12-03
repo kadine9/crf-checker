@@ -704,37 +704,37 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col relative overflow-x-hidden">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="border-b border-[#E7D4E5] bg-white/80 backdrop-blur-md sticky top-0 z-30">
+      <header className="border-b border-[#C6E3E9] bg-white/80 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-[1260px] mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="font-display text-xl font-bold tracking-tight text-[#162B38] whitespace-nowrap shrink-0"
+            className="font-display text-xl font-bold tracking-tight text-[#173B50] whitespace-nowrap shrink-0"
           >
             PearlCRF
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5D4C64]">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#315A70]">
             <a
               href="#calculator"
-              className="hover:text-[#DB2777] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Calculator
             </a>
             <a
               href="#trend-parser"
-              className="hover:text-[#DB2777] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Trend Parser
             </a>
             <a
               href="#crf-ladder"
-              className="hover:text-[#DB2777] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               CRF Ladder
             </a>
             <a
               href="#presets"
-              className="hover:text-[#DB2777] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Presets
             </a>
@@ -744,9 +744,9 @@ export default function App() {
             <button
               type="button"
               onClick={handleResetAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl border border-[#E7D4E5] bg-white hover:bg-[#FDF5FB] text-[#162B38] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl border border-[#C6E3E9] bg-white hover:bg-[#EFF9FB] text-[#173B50] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#DB2777]" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#0B91AA]" />
               <span>Reset</span>
             </button>
           </div>
@@ -779,19 +779,19 @@ export default function App() {
         {/* Intro & Mermaid Sticker Dock */}
         <section className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="max-w-2xl relative">
-            <h1 className="font-display text-[clamp(1.75rem,3vw,2.45rem)] font-bold tracking-tight text-[#162B38] leading-tight [text-wrap:balance]">
-              Mermaid Pearl CRF & Bitrate Sticker Calculator
+            <h1 className="font-display text-[clamp(1.75rem,3vw,2.45rem)] font-bold tracking-tight text-[#173B50] leading-tight [text-wrap:balance]">
+              Pearl CRF
             </h1>
-            <p className="mt-2 text-[15px] text-[#4E5A68] leading-relaxed">
-              Type measured CRF numbers & bitrates, paste percentage trends like{' '}
-              <span className="font-mono text-[#162B38]">12% increase at crf 23 to 22</span> or full
+            <p className="mt-2 text-[15px] text-[#496779] leading-relaxed">
+              Your little sea-glass workspace for CRF and bitrate predictions. Enter measured values in kbps, paste percentage trends like{' '}
+              <span className="font-mono text-[#173B50]">12% increase at crf 23 to 22</span> or full
               Up &amp; Down comparison tables, and find the exact CRF for your target bitrate.
             </p>
           </div>
 
           {/* Interactive Sticker Tray (All 6 Stickers) */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
-            <span className="text-xs font-medium text-[#6B5A70] whitespace-nowrap">
+            <span className="text-xs font-medium text-[#557184] whitespace-nowrap">
               Floating Stickers
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -803,9 +803,9 @@ export default function App() {
                     type="button"
                     onClick={() => togglePinnedSticker(sticker.id)}
                     title={`${pinned ? 'Hide' : 'Float'} ${sticker.name} sticker`}
-                    className={`p-1 rounded-[20px] transition-transform focus-visible:outline-2 focus-visible:outline-[#DB2777] ${
+                    className={`p-1 rounded-[20px] transition-transform focus-visible:outline-2 focus-visible:outline-[#0B91AA] ${
                       pinned
-                        ? 'ring-2 ring-[#DB2777] bg-white -translate-y-0.5'
+                        ? 'ring-2 ring-[#0B91AA] bg-white -translate-y-0.5'
                         : 'opacity-55 hover:opacity-100 hover:-translate-y-0.5'
                     }`}
                   >
@@ -820,15 +820,15 @@ export default function App() {
         {/* Workspace & Multi-URL Bar */}
         <section
           aria-label="Workspace switcher and URLs"
-          className="rounded-2xl bg-white/90 border border-[#E5CFE3] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-2xl bg-white/90 border border-[#C9E5EB] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#5D4C64]">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#315A70]">
               <span className="whitespace-nowrap">Workspace</span>
               <select
                 value={activeSlug}
                 onChange={(e) => handleSelectWorkspace(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-[#FDF9FD] font-semibold text-xs text-[#162B38] focus:outline-none focus:border-[#DB2777]"
+                className="px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-[#F4FBFC] font-semibold text-xs text-[#173B50] focus:outline-none focus:border-[#0B91AA]"
               >
                 {workspaces.map((ws) => (
                   <option key={ws.slug} value={ws.slug}>
@@ -838,7 +838,7 @@ export default function App() {
               </select>
             </label>
 
-            <span className="text-xs font-mono text-[#6B5A70] truncate max-w-[260px]">
+            <span className="text-xs font-mono text-[#557184] truncate max-w-[260px]">
               {activeSlug === 'default' ? 'Default URL' : `?workspace=${activeSlug}`}
               {allowedUrls.length > 0 ? ` · ${allowedUrls.length} URLs` : ''}
             </span>
@@ -848,12 +848,12 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleCopy(shareableCurrentWorkspaceUrl)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#FDF7FC] text-xs font-semibold text-[#162B38] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap"
             >
               {copiedText === shareableCurrentWorkspaceUrl ? (
-                <Check className="w-3.5 h-3.5 text-[#0D9488]" />
+                <Check className="w-3.5 h-3.5 text-[#0E9DB2]" />
               ) : (
-                <Copy className="w-3.5 h-3.5 text-[#6B5A70]" />
+                <Copy className="w-3.5 h-3.5 text-[#557184]" />
               )}
               <span>
                 {copiedText === shareableCurrentWorkspaceUrl ? 'Copied URL' : 'Copy Workspace URL'}
@@ -863,9 +863,9 @@ export default function App() {
             <button
               type="button"
               onClick={handleManualSave}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#EDF9F8] text-xs font-semibold text-[#162B38] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#E6F7F8] text-xs font-semibold text-[#173B50] whitespace-nowrap"
             >
-              <Save className="w-3.5 h-3.5 text-[#0D9488]" />
+              <Save className="w-3.5 h-3.5 text-[#0E9DB2]" />
               <span>
                 {saveFeedback === 'saving'
                   ? 'Saving…'
@@ -878,7 +878,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setWorkspaceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FDF2F8] border border-[#F3C9DF] hover:bg-[#FCE7F3] text-xs font-semibold text-[#9D174D] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] text-xs font-semibold text-[#0E6478] whitespace-nowrap"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Workspaces &amp; URLs</span>
@@ -897,12 +897,12 @@ export default function App() {
               key={preset.id}
               type="button"
               onClick={() => handleLoadPreset(preset)}
-              className="text-left px-4 py-3.5 rounded-2xl bg-white/95 border border-[#E5CFE3] hover:border-[#DB2777] hover:bg-[#FDF7FC] transition-colors focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+              className="text-left px-4 py-3.5 rounded-2xl bg-white/95 border border-[#C9E5EB] hover:border-[#0B91AA] hover:bg-[#F2FAFC] transition-colors focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
             >
-              <span className="block text-sm font-semibold text-[#162B38] truncate">
+              <span className="block text-sm font-semibold text-[#173B50] truncate">
                 {preset.title}
               </span>
-              <span className="block text-xs text-[#6B5A70] mt-0.5 truncate">
+              <span className="block text-xs text-[#557184] mt-0.5 truncate">
                 {preset.subtitle}
               </span>
             </button>
@@ -933,14 +933,14 @@ export default function App() {
               </div>
             )}
 
-            <div className="rounded-[28px] bg-white/95 border border-[#E5CFE3] shadow-[0_12px_34px_rgba(139,77,128,0.08)] divide-y divide-[#F1E6F0]">
+            <div className="rounded-[28px] bg-white/95 border border-[#C9E5EB] shadow-[0_12px_34px_rgba(139,77,128,0.08)] divide-y divide-[#E1EEF1]">
               {/* Section 1: Sea-Glass Result Readout + Target Bitrate */}
               <div className="p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <label
                       htmlFor="target-bitrate-input"
-                      className="block text-xs font-semibold text-[#5D4C64] mb-1.5"
+                      className="block text-xs font-semibold text-[#315A70] mb-1.5"
                     >
                       Target Bitrate (kbps)
                     </label>
@@ -953,21 +953,21 @@ export default function App() {
                         onFocus={() => setFocusTarget({ kind: 'target' })}
                         onChange={(e) => setTargetBitrate(e.target.value)}
                         placeholder="980"
-                        className={`w-full sm:max-w-[220px] px-4 py-2.5 rounded-xl border font-mono text-2xl font-semibold text-[#162B38] tabular-nums bg-[#FDF9FD] focus:outline-none focus:ring-2 focus:ring-[#DB2777]/25 focus:border-[#DB2777] ${
-                          focusTarget.kind === 'target' ? 'border-[#DB2777]' : 'border-[#E5CFE3]'
+                        className={`w-full sm:max-w-[220px] px-4 py-2.5 rounded-xl border font-mono text-2xl font-semibold text-[#173B50] tabular-nums bg-[#F4FBFC] focus:outline-none focus:ring-2 focus:ring-[#0B91AA]/25 focus:border-[#0B91AA] ${
+                          focusTarget.kind === 'target' ? 'border-[#0B91AA]' : 'border-[#C9E5EB]'
                         }`}
                       />
-                      <span className="text-sm font-mono font-medium text-[#6B5A70]">kbps</span>
+                      <span className="text-sm font-mono font-medium text-[#557184]">kbps</span>
                     </div>
                   </div>
 
                   {/* Mode Segmented Control */}
                   <div className="flex flex-col sm:items-end gap-1.5">
-                    <span className="text-xs font-medium text-[#6B5A70]">Calculation Mode</span>
+                    <span className="text-xs font-medium text-[#557184]">Calculation Mode</span>
                     <div
                       role="group"
                       aria-label="Calculation mode"
-                      className="inline-flex items-center p-1 rounded-xl bg-[#F6EDF7] border border-[#E5CFE3]"
+                      className="inline-flex items-center p-1 rounded-xl bg-[#EAF5F8] border border-[#C9E5EB]"
                     >
                       {(
                         [
@@ -980,10 +980,10 @@ export default function App() {
                           key={tab.id}
                           type="button"
                           onClick={() => setMode(tab.id)}
-                          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#DB2777] ${
+                          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA] ${
                             mode === tab.id
-                              ? 'bg-white text-[#162B38] shadow-xs'
-                              : 'text-[#6B5A70] hover:text-[#162B38]'
+                              ? 'bg-white text-[#173B50] shadow-xs'
+                              : 'text-[#557184] hover:text-[#173B50]'
                           }`}
                         >
                           {tab.label}
@@ -994,19 +994,19 @@ export default function App() {
                 </div>
 
                 {/* Pearlescent Mermaid LCD Readout */}
-                <div className="rounded-2xl bg-gradient-to-br from-[#EDF9F8] via-[#F9F2FA] to-[#FDF2F8] p-5">
+                <div className="rounded-2xl bg-gradient-to-br from-[#E6F7F8] via-[#F0F8FA] to-[#EAF8FA] p-5">
                   {solution.valid && solution.recommendedCrf !== null ? (
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
-                          <div className="text-xs font-medium text-[#5D4C64]">
+                          <div className="text-xs font-medium text-[#315A70]">
                             Recommended Exact CRF
                           </div>
                           <div className="flex items-baseline gap-3 mt-1">
-                            <span className="font-display text-4xl sm:text-5xl font-bold text-[#162B38] font-mono tabular-nums">
+                            <span className="font-display text-4xl sm:text-5xl font-bold text-[#173B50] font-mono tabular-nums">
                               {solution.recommendedCrf.toFixed(2)}
                             </span>
-                            <span className="text-sm font-mono text-[#DB2777] font-semibold tabular-nums">
+                            <span className="text-sm font-mono text-[#0B91AA] font-semibold tabular-nums">
                               for {Math.round(numericTargetBitrate).toLocaleString()} kbps
                             </span>
                           </div>
@@ -1017,7 +1017,7 @@ export default function App() {
                           onClick={() =>
                             handleCopy(`--crf ${solution.recommendedCrf!.toFixed(2)}`)
                           }
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0B7C72] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#162B38]"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E9DB2] hover:bg-[#087F93] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#173B50]"
                         >
                           {copiedText === `--crf ${solution.recommendedCrf.toFixed(2)}` ? (
                             <Check className="w-4 h-4" />
@@ -1034,22 +1034,22 @@ export default function App() {
 
                       <div className="pt-3 border-t border-[#E6D7E8] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                         <div>
-                          <span className="block text-[#6B5A70]">Nearest Integer CRF</span>
-                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#162B38] tabular-nums">
+                          <span className="block text-[#557184]">Nearest Integer CRF</span>
+                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#173B50] tabular-nums">
                             CRF {solution.nearestIntegerCrf} ·{' '}
                             {Math.round(solution.nearestIntegerBitrate ?? 0).toLocaleString()} kbps
                           </span>
                         </div>
                         <div>
-                          <span className="block text-[#6B5A70]">Nearest 0.5 Step</span>
-                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#162B38] tabular-nums">
+                          <span className="block text-[#557184]">Nearest 0.5 Step</span>
+                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#173B50] tabular-nums">
                             CRF {solution.nearestHalfCrf?.toFixed(1)} ·{' '}
                             {Math.round(solution.nearestHalfBitrate ?? 0).toLocaleString()} kbps
                           </span>
                         </div>
                         <div>
-                          <span className="block text-[#6B5A70]">Exact Step Amounts</span>
-                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#0D9488] tabular-nums">
+                          <span className="block text-[#557184]">Exact Step Amounts</span>
+                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#0E9DB2] tabular-nums">
                             {solution.stepRangeSummary ??
                               `+${(solution.effectivePercentPerMinusOneCrf ?? 0).toFixed(2)}%`}
                           </span>
@@ -1058,10 +1058,10 @@ export default function App() {
                     </div>
                   ) : (
                     <div className="py-2">
-                      <p className="text-sm font-semibold text-[#162B38]">
+                      <p className="text-sm font-semibold text-[#173B50]">
                         Ready to solve target CRF
                       </p>
-                      <p className="text-xs text-[#6B5A70] mt-1">{solution.errorReason}</p>
+                      <p className="text-xs text-[#557184] mt-1">{solution.errorReason}</p>
                     </div>
                   )}
                 </div>
@@ -1071,10 +1071,10 @@ export default function App() {
               <div className="p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-bold text-[#162B38]">
+                    <h2 className="text-base font-bold text-[#173B50]">
                       01. Measured CRF &amp; Bitrate Entries
                     </h2>
-                    <p className="text-xs text-[#6B5A70] mt-0.5">
+                    <p className="text-xs text-[#557184] mt-0.5">
                       Type each test encode&apos;s entry number, CRF value, and bitrate in kbps.
                     </p>
                   </div>
@@ -1082,15 +1082,15 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleSortRows}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#FDF7FC] text-xs font-semibold text-[#162B38] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
                     >
-                      <ArrowUpDown className="w-3.5 h-3.5 text-[#DB2777]" />
+                      <ArrowUpDown className="w-3.5 h-3.5 text-[#0B91AA]" />
                       <span>Sort CRF</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleAddRow}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FDF2F8] border border-[#F3C9DF] hover:bg-[#FCE7F3] text-xs font-semibold text-[#9D174D] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] text-xs font-semibold text-[#0E6478] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Row</span>
@@ -1101,7 +1101,7 @@ export default function App() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#EFE2EF] text-[11px] font-semibold text-[#6B5A70]">
+                      <tr className="border-b border-[#DDEEF2] text-[11px] font-semibold text-[#557184]">
                         <th className="py-2 pr-2 w-20">Number</th>
                         <th className="py-2 px-2 w-28">CRF</th>
                         <th className="py-2 px-2 w-36">Bitrate (kbps)</th>
@@ -1111,13 +1111,13 @@ export default function App() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F6ECF6]">
+                    <tbody className="divide-y divide-[#E5F1F4]">
                       {rows.map((row) => {
                         const isAnchorSelected =
                           solution.primaryAnchor && solution.primaryAnchor.id === row.id;
                         const slopeLabel = rowStepPercents.get(row.id) ?? '—';
                         return (
-                          <tr key={row.id} className="group hover:bg-[#FDF9FD]">
+                          <tr key={row.id} className="group hover:bg-[#F4FBFC]">
                             <td className="py-2 pr-2">
                               <input
                                 type="text"
@@ -1133,7 +1133,7 @@ export default function App() {
                                 onChange={(e) =>
                                   handleUpdateRow(row.id, 'labelNumber', e.target.value)
                                 }
-                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5CFE3] bg-white font-mono text-xs text-[#162B38] tabular-nums focus:outline-none focus:border-[#DB2777]"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] bg-white font-mono text-xs text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
                                 placeholder="#"
                               />
                             </td>
@@ -1147,7 +1147,7 @@ export default function App() {
                                   setFocusTarget({ kind: 'row', rowId: row.id, field: 'crf' })
                                 }
                                 onChange={(e) => handleUpdateRow(row.id, 'crf', e.target.value)}
-                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5CFE3] bg-white font-mono text-sm font-semibold text-[#162B38] tabular-nums focus:outline-none focus:border-[#DB2777]"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] bg-white font-mono text-sm font-semibold text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
                                 placeholder="23"
                               />
                             </td>
@@ -1161,11 +1161,11 @@ export default function App() {
                                   setFocusTarget({ kind: 'row', rowId: row.id, field: 'bitrate' })
                                 }
                                 onChange={(e) => handleUpdateRow(row.id, 'bitrate', e.target.value)}
-                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5CFE3] bg-white font-mono text-sm font-semibold text-[#162B38] tabular-nums focus:outline-none focus:border-[#DB2777]"
+                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] bg-white font-mono text-sm font-semibold text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
                                 placeholder="860"
                               />
                             </td>
-                            <td className="py-2 px-2 text-right font-mono text-xs tabular-nums text-[#5D4C64] whitespace-nowrap">
+                            <td className="py-2 px-2 text-right font-mono text-xs tabular-nums text-[#315A70] whitespace-nowrap">
                               {slopeLabel}
                               {isAnchorSelected && rows.length > 1 ? ' · Primary' : ''}
                             </td>
@@ -1174,7 +1174,7 @@ export default function App() {
                                 type="button"
                                 onClick={() => handleRemoveRow(row.id)}
                                 aria-label={`Delete row ${row.labelNumber}`}
-                                className="p-1.5 rounded-lg text-[#7F6D85] hover:text-[#B91C67] hover:bg-[#FDF2F8] transition-colors focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+                                className="p-1.5 rounded-lg text-[#557184] hover:text-[#087F93] hover:bg-[#EAF8FA] transition-colors focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1191,10 +1191,10 @@ export default function App() {
               <div id="trend-parser" className="p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-bold text-[#162B38]">
+                    <h2 className="text-base font-bold text-[#173B50]">
                       02. Bitrate Percentage Trend Notes
                     </h2>
-                    <p className="text-xs text-[#6B5A70] mt-0.5">
+                    <p className="text-xs text-[#557184] mt-0.5">
                       Lowering CRF adds bitrate (e.g. CRF 23 → 22 adds +12%). Paste notes or Up &amp;
                       Down tables (bitrates column is ignored).
                     </p>
@@ -1203,7 +1203,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setInvertStandaloneDecrease((v) => !v)}
-                      className="px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#FDF7FC] text-xs font-semibold text-[#162B38] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+                      className="px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
                       title="Flip how standalone percentage decreases without a CRF range are interpreted"
                     >
                       Flip +/- Slope
@@ -1211,7 +1211,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setTrendText('')}
-                      className="px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#FDF2F8] text-xs font-semibold text-[#6B5A70] hover:text-[#B91C67] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#DB2777]"
+                      className="px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#EAF8FA] text-xs font-semibold text-[#557184] hover:text-[#087F93] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
                     >
                       Clear Text
                     </button>
@@ -1226,7 +1226,7 @@ export default function App() {
                   placeholder={
                     'Paste text or comparison tables:\n12% increase at crf 23 to 22\n\nOr paste a table:\nComparison | Bitrates | Down (%) | Up (%)\nSet 1 ↔ 2 | 807.79 ↔ 704.83 | 12.75 | 14.61'
                   }
-                  className="w-full rounded-xl border border-[#E5CFE3] bg-[#FEFCFF] px-4 py-3 font-mono text-xs sm:text-sm text-[#162B38] placeholder:text-[#8E7D94] focus:outline-none focus:ring-2 focus:ring-[#DB2777]/20 focus:border-[#DB2777]"
+                  className="w-full rounded-xl border border-[#C9E5EB] bg-[#FEFCFF] px-4 py-3 font-mono text-xs sm:text-sm text-[#173B50] placeholder:text-[#7895A3] focus:outline-none focus:ring-2 focus:ring-[#0B91AA]/20 focus:border-[#0B91AA]"
                 />
 
                 {/* Live Parsed Trend Breakdown */}
@@ -1234,14 +1234,14 @@ export default function App() {
                   {parsedTrend.rules.length > 0 ? (
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#5D4C64]">
+                        <span className="text-xs font-semibold text-[#315A70]">
                           Parsed Exact Rules ({parsedTrend.rules.length})
                         </span>
 
                         {parsedTrend.rules.length > 1 && (
                           <div className="flex flex-wrap items-center gap-2">
                             {parsedTrend.rules.some((r) => r.fromCrf === null) && (
-                              <label className="inline-flex items-center gap-1.5 text-xs text-[#6B5A70]">
+                              <label className="inline-flex items-center gap-1.5 text-xs text-[#557184]">
                                 <span>Set 1 = CRF</span>
                                 <input
                                   type="text"
@@ -1249,22 +1249,22 @@ export default function App() {
                                   value={setStartCrf}
                                   onChange={(e) => setSetStartCrf(e.target.value)}
                                   placeholder="Auto"
-                                  className="w-14 px-2 py-1 rounded-lg border border-[#E5CFE3] bg-white font-mono text-xs text-[#162B38] tabular-nums focus:outline-none focus:border-[#DB2777]"
+                                  className="w-14 px-2 py-1 rounded-lg border border-[#C9E5EB] bg-white font-mono text-xs text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
                                 />
                               </label>
                             )}
                             <div
                               role="group"
                               aria-label="Step application mode"
-                              className="inline-flex items-center p-0.5 rounded-lg bg-[#F6EDF7] border border-[#E5CFE3]"
+                              className="inline-flex items-center p-0.5 rounded-lg bg-[#EAF5F8] border border-[#C9E5EB]"
                             >
                               <button
                                 type="button"
                                 onClick={() => setApplyMethod('exact')}
                                 className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
                                   applyMethod === 'exact'
-                                    ? 'bg-white text-[#162B38] shadow-xs'
-                                    : 'text-[#6B5A70] hover:text-[#162B38]'
+                                    ? 'bg-white text-[#173B50] shadow-xs'
+                                    : 'text-[#557184] hover:text-[#173B50]'
                                 }`}
                               >
                                 Exact Steps
@@ -1274,8 +1274,8 @@ export default function App() {
                                 onClick={() => setApplyMethod('average')}
                                 className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
                                   applyMethod === 'average'
-                                    ? 'bg-white text-[#162B38] shadow-xs'
-                                    : 'text-[#6B5A70] hover:text-[#162B38]'
+                                    ? 'bg-white text-[#173B50] shadow-xs'
+                                    : 'text-[#557184] hover:text-[#173B50]'
                                 }`}
                               >
                                 Average %
@@ -1289,10 +1289,10 @@ export default function App() {
                         {parsedTrend.rules.map((rule) => (
                           <li
                             key={rule.id}
-                            className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 px-3 rounded-lg bg-[#F9F2FA] text-[#162B38]"
+                            className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 px-3 rounded-lg bg-[#F0F8FA] text-[#173B50]"
                           >
                             <span className="font-mono font-medium">{rule.displayLabel}</span>
-                            <span className="font-mono text-[#0D9488] font-semibold tabular-nums">
+                            <span className="font-mono text-[#0E9DB2] font-semibold tabular-nums">
                               {rule.exactBadgeText}
                             </span>
                           </li>
@@ -1300,9 +1300,9 @@ export default function App() {
                       </ul>
                     </div>
                   ) : (
-                    <p className="text-xs text-[#6B5A70]">
+                    <p className="text-xs text-[#557184]">
                       No percentage trend detected yet. Try pasting{' '}
-                      <span className="font-mono text-[#162B38]">
+                      <span className="font-mono text-[#173B50]">
                         12% increase at crf 23 to 22
                       </span>{' '}
                       or an Up &amp; Down percentage table.
@@ -1312,13 +1312,13 @@ export default function App() {
                   {(parsedTrend.detectedAnchors.length > 0 ||
                     parsedTrend.detectedTargetBitrate !== null) && (
                     <div className="pt-2 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="text-[#6B5A70]">Detected in pasted text:</span>
+                      <span className="text-[#557184]">Detected in pasted text:</span>
                       {parsedTrend.detectedAnchors.map((a, idx) => (
                         <button
                           key={`${a.crf}-${idx}`}
                           type="button"
                           onClick={() => applyDetectedAnchor(a.crf, a.bitrate)}
-                          className="px-2.5 py-1 rounded-lg bg-[#EDF9F8] border border-[#A8DAD6] hover:bg-[#D9F2F0] font-mono font-semibold text-[#0B5A53]"
+                          className="px-2.5 py-1 rounded-lg bg-[#E6F7F8] border border-[#A9DCE4] hover:bg-[#D9F2F5] font-mono font-semibold text-[#0B6677]"
                         >
                           Apply CRF {a.crf} = {a.bitrate} kbps
                         </button>
@@ -1329,7 +1329,7 @@ export default function App() {
                           onClick={() =>
                             setTargetBitrate(String(parsedTrend.detectedTargetBitrate))
                           }
-                          className="px-2.5 py-1 rounded-lg bg-[#FDF2F8] border border-[#F3C9DF] hover:bg-[#FCE7F3] font-mono font-semibold text-[#B91C67]"
+                          className="px-2.5 py-1 rounded-lg bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] font-mono font-semibold text-[#087F93]"
                         >
                           Set Target {parsedTrend.detectedTargetBitrate} kbps
                         </button>
@@ -1396,7 +1396,7 @@ export default function App() {
             {/* CRF Ladder Table */}
             <div
               id="crf-ladder"
-              className="relative rounded-[26px] bg-white/95 border border-[#E5CFE3] p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)]"
+              className="relative rounded-[26px] bg-white/95 border border-[#C9E5EB] p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)]"
             >
               {isStickerPinned('seahorse') && (
                 <div className="hidden md:block absolute -right-5 -bottom-5 z-20 pointer-events-none float-sticker-a">
@@ -1410,13 +1410,13 @@ export default function App() {
 
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div>
-                  <h2 className="text-base font-bold text-[#162B38]">CRF Ladder</h2>
-                  <p className="text-xs text-[#6B5A70]">
+                  <h2 className="text-base font-bold text-[#173B50]">CRF Ladder</h2>
+                  <p className="text-xs text-[#557184]">
                     Click any row to copy its <span className="font-mono">--crf</span> flag.
                   </p>
                 </div>
                 {solution.valid && solution.nearestIntegerCrf !== null && (
-                  <span className="text-xs font-mono text-[#DB2777] font-semibold tabular-nums">
+                  <span className="text-xs font-mono text-[#0B91AA] font-semibold tabular-nums">
                     Closest: CRF {solution.nearestIntegerCrf}
                   </span>
                 )}
@@ -1426,14 +1426,14 @@ export default function App() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#EFE2EF] text-[11px] font-semibold text-[#6B5A70]">
+                      <tr className="border-b border-[#DDEEF2] text-[11px] font-semibold text-[#557184]">
                         <th className="py-2 pr-2">CRF</th>
                         <th className="py-2 px-2 text-right">Predicted</th>
                         <th className="py-2 px-2 text-right">Add (-1 CRF)</th>
                         <th className="py-2 pl-2 text-right">vs Target</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F6ECF6] font-mono text-xs tabular-nums">
+                    <tbody className="divide-y divide-[#E5F1F4] font-mono text-xs tabular-nums">
                       {solution.ladder.map((pt) => {
                         const cmd = `--crf ${pt.crf}`;
                         const isCopied = copiedText === cmd;
@@ -1443,19 +1443,19 @@ export default function App() {
                             onClick={() => handleCopy(cmd)}
                             className={`cursor-pointer transition-colors ${
                               pt.isNearestInteger
-                                ? 'bg-[#FDF2F8] font-semibold text-[#162B38]'
-                                : 'hover:bg-[#FDF9FD] text-[#162B38]'
+                                ? 'bg-[#EAF8FA] font-semibold text-[#173B50]'
+                                : 'hover:bg-[#F4FBFC] text-[#173B50]'
                             }`}
                           >
                             <td className="py-2 pr-2 whitespace-nowrap">
                               <span>CRF {pt.crf}</span>
                               {pt.isMeasuredAnchor && (
-                                <span className="ml-1.5 text-[10px] font-sans font-medium text-[#0D9488]">
+                                <span className="ml-1.5 text-[10px] font-sans font-medium text-[#0E9DB2]">
                                   · Anchor
                                 </span>
                               )}
                               {isCopied && (
-                                <span className="ml-1.5 text-[10px] font-sans font-semibold text-[#DB2777]">
+                                <span className="ml-1.5 text-[10px] font-sans font-semibold text-[#0B91AA]">
                                   · Copied
                                 </span>
                               )}
@@ -1463,14 +1463,14 @@ export default function App() {
                             <td className="py-2 px-2 text-right whitespace-nowrap">
                               {Math.round(pt.predictedBitrate).toLocaleString()} kbps
                             </td>
-                            <td className="py-2 px-2 text-right text-[#6B5A70] whitespace-nowrap">
+                            <td className="py-2 px-2 text-right text-[#557184] whitespace-nowrap">
                               {pt.stepPercentFromHigherCrf !== null
                                 ? `+${Number(pt.stepPercentFromHigherCrf.toFixed(2))}%`
                                 : '—'}
                             </td>
                             <td
                               className={`py-2 pl-2 text-right whitespace-nowrap ${
-                                pt.deltaFromTargetKbps >= 0 ? 'text-[#0D9488]' : 'text-[#B91C67]'
+                                pt.deltaFromTargetKbps >= 0 ? 'text-[#0E9DB2]' : 'text-[#087F93]'
                               }`}
                             >
                               {pt.deltaFromTargetKbps >= 0 ? '+' : ''}
@@ -1485,7 +1485,7 @@ export default function App() {
                   </table>
                 </div>
               ) : (
-                <div className="py-8 text-center text-xs text-[#6B5A70]">
+                <div className="py-8 text-center text-xs text-[#557184]">
                   CRF ladder populates automatically once a valid anchor and trend are present.
                 </div>
               )}
@@ -1515,8 +1515,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E7D4E5] bg-white/75 mt-8">
-        <div className="max-w-[1260px] mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B5A70]">
+      <footer className="border-t border-[#C6E3E9] bg-white/75 mt-8">
+        <div className="max-w-[1260px] mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#557184]">
           <span>PearlCRF · Mermaid Ocean Sticker Calculator</span>
           <span className="font-mono tabular-nums">
             Formula: CRF = CRF₀ − ln(Target / Bitrate₀) / ln(StepFactor)

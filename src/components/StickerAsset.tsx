@@ -16,36 +16,36 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     name: 'Mermaid Tail',
     src: '/src/assets/images/sticker_mermaid_tail_1796136675948.jpg',
     alt: 'Iridescent teal mermaid tail die-cut sticker',
-    accentColor: '#0D9488',
+    accentColor: '#0E9DB2',
     rotation: '-rotate-6',
-    bgTone: 'bg-[#F4F9F9]',
+    bgTone: 'bg-[#EFF9FA]',
   },
   {
     id: 'shell',
     name: 'Pearl Shell',
     src: '/src/assets/images/sticker_pearl_shell_1796136676591.jpg',
     alt: 'Glowing pearl scallop seashell die-cut sticker',
-    accentColor: '#DB2777',
+    accentColor: '#0B91AA',
     rotation: 'rotate-6',
-    bgTone: 'bg-[#F4F9F9]',
+    bgTone: 'bg-[#EFF9FA]',
   },
   {
     id: 'crown',
     name: 'Pearl Tiara',
     src: '/src/assets/images/sticker_mermaid_crown_1796137226990.jpg',
     alt: 'Pastel pearl and sea-glass mermaid tiara die-cut sticker',
-    accentColor: '#EC4899',
+    accentColor: '#66C5D1',
     rotation: '-rotate-3',
-    bgTone: 'bg-[#F7F3F8]',
+    bgTone: 'bg-[#F3F8FA]',
   },
   {
     id: 'jellyfish',
     name: 'Dreamy Jellyfish',
     src: '/src/assets/images/sticker_jellyfish_pearls_1796137227094.jpg',
     alt: 'Pastel rose-pink and aqua jellyfish die-cut sticker',
-    accentColor: '#9333EA',
+    accentColor: '#668CCB',
     rotation: 'rotate-3',
-    bgTone: 'bg-[#F7F3F8]',
+    bgTone: 'bg-[#F3F8FA]',
   },
   {
     id: 'nautilus',
@@ -54,16 +54,16 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     alt: 'Spiral nautilus shell and coral die-cut sticker',
     accentColor: '#0891B2',
     rotation: '-rotate-3',
-    bgTone: 'bg-[#F4F9F9]',
+    bgTone: 'bg-[#EFF9FA]',
   },
   {
     id: 'seahorse',
     name: 'Seahorse Kelp',
     src: '/src/assets/images/sticker_seahorse_kelp_1796136678069.jpg',
     alt: 'Ocean seahorse with sea-kelp die-cut sticker',
-    accentColor: '#0D9488',
+    accentColor: '#0E9DB2',
     rotation: 'rotate-6',
-    bgTone: 'bg-[#F4F9F9]',
+    bgTone: 'bg-[#EFF9FA]',
   },
 ];
 
@@ -87,7 +87,7 @@ export const StickerArtwork: React.FC<StickerBadgeProps> = ({
         aria-label={sticker.alt}
       >
         <svg viewBox="0 0 48 48" className="w-9 h-9" fill="none">
-          <circle cx="24" cy="24" r="18" fill="#FCE7F3" stroke={sticker.accentColor} strokeWidth="2" />
+          <circle cx="24" cy="24" r="18" fill="#DDF3F7" stroke={sticker.accentColor} strokeWidth="2" />
           <path
             d="M15 27c4-7 14-7 18 0M18 21c3-4 9-4 12 0"
             stroke={sticker.accentColor}

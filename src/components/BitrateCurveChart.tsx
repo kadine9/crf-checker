@@ -94,9 +94,9 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
 
   if (!chartData || recommendedCrf === null) {
     return (
-      <div className="h-[240px] rounded-[26px] border border-[#E5CFE3] bg-white/95 p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)] flex flex-col items-center justify-center text-center">
-        <p className="text-sm font-medium text-[#162B38]">Bitrate curve waiting for data</p>
-        <p className="text-xs text-[#6B5A70] mt-1">
+      <div className="h-[240px] rounded-[26px] border border-[#C9E5EB] bg-white/95 p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)] flex flex-col items-center justify-center text-center">
+        <p className="text-sm font-medium text-[#173B50]">Bitrate curve waiting for data</p>
+        <p className="text-xs text-[#557184] mt-1">
           Enter at least one CRF & bitrate row and a percentage trend to plot the curve.
         </p>
       </div>
@@ -107,10 +107,10 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
   const targetY = chartData.toY(targetBitrate);
 
   return (
-    <div className="rounded-[26px] border border-[#E5CFE3] bg-white/95 p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)]">
+    <div className="rounded-[26px] border border-[#C9E5EB] bg-white/95 p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)]">
       <div className="flex items-center justify-between px-1 mb-1">
-        <span className="text-xs font-semibold text-[#162B38]">Bitrate vs. CRF Curve</span>
-        <span className="text-xs text-[#6B5A70] font-mono tabular-nums">
+        <span className="text-xs font-semibold text-[#173B50]">Bitrate vs. CRF Curve</span>
+        <span className="text-xs text-[#557184] font-mono tabular-nums">
           Target {Math.round(targetBitrate).toLocaleString()} kbps · CRF {recommendedCrf.toFixed(2)}
         </span>
       </div>
@@ -123,9 +123,9 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
       >
         <defs>
           <linearGradient id="oceanCurveFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0D9488" stopOpacity="0.22" />
-            <stop offset="55%" stopColor="#EC4899" stopOpacity="0.09" />
-            <stop offset="100%" stopColor="#0D9488" stopOpacity="0.01" />
+            <stop offset="0%" stopColor="#0E9DB2" stopOpacity="0.22" />
+            <stop offset="55%" stopColor="#66C5D1" stopOpacity="0.09" />
+            <stop offset="100%" stopColor="#0E9DB2" stopOpacity="0.01" />
           </linearGradient>
         </defs>
 
@@ -144,7 +144,7 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
               x={chartData.padLeft - 8}
               y={tick.y + 3.5}
               textAnchor="end"
-              className="fill-[#6B5A70] text-[10px] font-mono tabular-nums"
+              className="fill-[#557184] text-[10px] font-mono tabular-nums"
             >
               {Math.round(tick.value)}
             </text>
@@ -159,14 +159,14 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
               x2={tick.x}
               y1={chartData.padTop + chartData.plotH}
               y2={chartData.padTop + chartData.plotH + 4}
-              stroke="#D2C0D8"
+              stroke="#B9D8E0"
               strokeWidth="1"
             />
             <text
               x={tick.x}
               y={chartData.height - 10}
               textAnchor="middle"
-              className="fill-[#6B5A70] text-[10px] font-mono tabular-nums"
+              className="fill-[#557184] text-[10px] font-mono tabular-nums"
             >
               {tick.crf}
             </text>
@@ -178,7 +178,7 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
         <path
           d={chartData.linePath}
           fill="none"
-          stroke="#0D9488"
+          stroke="#0E9DB2"
           strokeWidth="2.5"
           strokeLinecap="round"
         />
@@ -189,7 +189,7 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
           x2={targetX}
           y1={targetY}
           y2={targetY}
-          stroke="#DB2777"
+          stroke="#0B91AA"
           strokeWidth="1.3"
           strokeDasharray="4 3"
         />
@@ -198,7 +198,7 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
           x2={targetX}
           y1={targetY}
           y2={chartData.padTop + chartData.plotH}
-          stroke="#DB2777"
+          stroke="#0B91AA"
           strokeWidth="1.3"
           strokeDasharray="4 3"
         />
@@ -215,10 +215,10 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
               onMouseLeave={() => setHoveredAnchorId(null)}
               className="cursor-pointer"
             >
-              <circle cx={ax} cy={ay} r={isHovered ? 6 : 4.5} fill="#162B38" stroke="#FFFFFF" strokeWidth="2" />
+              <circle cx={ax} cy={ay} r={isHovered ? 6 : 4.5} fill="#173B50" stroke="#FFFFFF" strokeWidth="2" />
               {isHovered && (
                 <g transform={`translate(${Math.min(chartData.width - 118, Math.max(chartData.padLeft, ax - 52))}, ${Math.max(4, ay - 28)})`}>
-                  <rect width="108" height="20" rx="6" fill="#162B38" />
+                  <rect width="108" height="20" rx="6" fill="#173B50" />
                   <text
                     x="54"
                     y="13.5"
@@ -234,11 +234,11 @@ export const BitrateCurveChart: React.FC<BitrateCurveChartProps> = ({
         })}
 
         {/* Target pearl dot */}
-        <circle cx={targetX} cy={targetY} r="7.5" fill="#EC4899" fillOpacity="0.22" />
-        <circle cx={targetX} cy={targetY} r="4.8" fill="#FFFFFF" stroke="#DB2777" strokeWidth="2.4" />
+        <circle cx={targetX} cy={targetY} r="7.5" fill="#66C5D1" fillOpacity="0.22" />
+        <circle cx={targetX} cy={targetY} r="4.8" fill="#FFFFFF" stroke="#0B91AA" strokeWidth="2.4" />
       </svg>
 
-      <div className="flex items-center justify-between px-1 pt-1 text-[11px] text-[#6B5A70]">
+      <div className="flex items-center justify-between px-1 pt-1 text-[11px] text-[#557184]">
         <span>Measured anchor points (dark)</span>
         <span>Target pearl (rose)</span>
       </div>
