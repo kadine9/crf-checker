@@ -1,5 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, Check, Copy, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowUpDown,
+  Check,
+  Copy,
+  Globe,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+} from 'lucide-react';
 import {
   AnchorRow,
   CalculationMode,
@@ -10,6 +19,21 @@ import {
 import { MERMAID_STICKERS, MermaidSticker, StickerArtwork } from './components/StickerAsset';
 import { BitrateCurveChart } from './components/BitrateCurveChart';
 import { ActiveFieldDescriptor, CalculatorKeypad } from './components/CalculatorKeypad';
+import { WorkspaceModal } from './components/WorkspaceModal';
+import type {
+  AllowedWorkspaceUrl,
+  WorkspaceCalculatorState,
+  WorkspaceSummary,
+} from './types/workspace';
+import { normalizeHttpOrigin, sanitizeWorkspaceSlug } from './types/workspace';
+import {
+  fetchWorkspaceBySlug,
+  fetchWorkspacesIndex,
+  registerWorkspaceUrl,
+  removeWorkspaceBySlug,
+  removeWorkspaceUrl,
+  saveWorkspaceBySlug,
+} from './utils/workspaceClient';
 
 interface PresetScenario {
   id: string;
@@ -73,22 +97,14 @@ const PRESETS: PresetScenario[] = [
   },
 ];
 
-const STORAGE_KEY = 'pearlcrf_calculator_state_v2';
+const CACHE_PREFIX = 'pearlcrf_ws_cache_';
+const API_BASE_KEY = 'pearlcrf_api_base_url';
 
 type FocusTarget =
   | { kind: 'target' }
   | { kind: 'row'; rowId: string; field: 'labelNumber' | 'crf' | 'bitrate' };
 
-interface SavedState {
-  rows: AnchorRow[];
-  trendText: string;
-  targetBitrate: string;
-  mode: CalculationMode;
-  invertStandaloneDecrease: boolean;
-  applyMethod: TrendApplyMethod;
-  setStartCrf: string;
-  pinnedStickers: Array<MermaidSticker['id']>;
-}
+type SavedState = WorkspaceCalculatorState;
 
 const ALL_STICKER_IDS: Array<MermaidSticker['id']> = [
   'tail',
@@ -110,9 +126,27 @@ const DEFAULT_STATE: SavedState = {
   pinnedStickers: ALL_STICKER_IDS,
 };
 
-function loadInitialState(): SavedState {
+function getInitialWorkspaceSlug(): string {
+  if (typeof window === 'undefined') return 'default';
+  const params = new URLSearchParams(window.location.search);
+  const ws = params.get('workspace');
+  return ws ? sanitizeWorkspaceSlug(ws) : 'default';
+}
+
+function getInitialApiBase(): string {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(API_BASE_KEY) || '';
+    return normalizeHttpOrigin(saved) || '';
+  } catch {
+    return '';
+  }
+}
+
+function loadCachedState(slug: string): SavedState {
+  try {
+    const raw =
+      localStorage.getItem(`${CACHE_PREFIX}${slug}`) ||
+      (slug === 'default' ? localStorage.getItem('pearlcrf_calculator_state_v2') : null);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<SavedState>;
     if (!Array.isArray(parsed.rows) || parsed.rows.length === 0) return DEFAULT_STATE;
@@ -140,7 +174,25 @@ function loadInitialState(): SavedState {
 }
 
 export default function App() {
-  const initial = useMemo(() => loadInitialState(), []);
+  const initialSlug = useMemo(() => getInitialWorkspaceSlug(), []);
+  const initial = useMemo(() => loadCachedState(initialSlug), [initialSlug]);
+
+  const [activeSlug, setActiveSlug] = useState<string>(initialSlug);
+  const [activeName, setActiveName] = useState<string>(
+    initialSlug === 'default' ? 'Main Ocean Workspace' : initialSlug
+  );
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([
+    {
+      slug: initialSlug,
+      name: initialSlug === 'default' ? 'Main Ocean Workspace' : initialSlug,
+      updatedAt: new Date().toISOString(),
+    },
+  ]);
+  const [allowedUrls, setAllowedUrls] = useState<AllowedWorkspaceUrl[]>([]);
+  const [neonConfigured, setNeonConfigured] = useState<boolean>(false);
+  const [customApiBase, setCustomApiBase] = useState<string>(() => getInitialApiBase());
+  const [workspaceModalOpen, setWorkspaceModalOpen] = useState<boolean>(false);
+  const [saveFeedback, setSaveFeedback] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   const [rows, setRows] = useState<AnchorRow[]>(initial.rows);
   const [trendText, setTrendText] = useState<string>(initial.trendText);
@@ -158,32 +210,166 @@ export default function App() {
   const [focusTarget, setFocusTarget] = useState<FocusTarget>({ kind: 'target' });
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
+  const skipNextRemoteSaveRef = useRef<boolean>(true);
+  const hydratedSlugRef = useRef<string>(initialSlug);
+
+  const currentCalculatorState: SavedState = useMemo(
+    () => ({
+      rows,
+      trendText,
+      targetBitrate,
+      mode,
+      invertStandaloneDecrease,
+      applyMethod,
+      setStartCrf,
+      pinnedStickers,
+    }),
+    [
+      rows,
+      trendText,
+      targetBitrate,
+      mode,
+      invertStandaloneDecrease,
+      applyMethod,
+      setStartCrf,
+      pinnedStickers,
+    ]
+  );
+
+  const applyStateObject = useCallback((next: SavedState) => {
+    skipNextRemoteSaveRef.current = true;
+    setRows(next.rows);
+    setTrendText(next.trendText);
+    setTargetBitrate(next.targetBitrate);
+    setMode(next.mode);
+    setInvertStandaloneDecrease(next.invertStandaloneDecrease);
+    setApplyMethod(next.applyMethod);
+    setSetStartCrf(next.setStartCrf);
+    setPinnedStickers(next.pinnedStickers);
+  }, []);
+
+  // Sync ?workspace= query parameter cleanly in browser URL
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (activeSlug === 'default') {
+      url.searchParams.delete('workspace');
+    } else {
+      url.searchParams.set('workspace', activeSlug);
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [activeSlug]);
+
+  // Load workspace index & active workspace from NeonDB
+  useEffect(() => {
+    let cancelled = false;
+    hydratedSlugRef.current = activeSlug;
+
+    async function loadFromNeon() {
+      try {
+        const indexRes = await fetchWorkspacesIndex(customApiBase || undefined);
+        if (cancelled) return;
+        setNeonConfigured(indexRes.configured);
+        setAllowedUrls(indexRes.allowedUrls);
+
+        if (indexRes.configured) {
+          const wsRes = await fetchWorkspaceBySlug(activeSlug, customApiBase || undefined);
+          if (cancelled) return;
+
+          if (wsRes.exists && wsRes.workspace) {
+            setActiveName(wsRes.workspace.name);
+            applyStateObject(wsRes.workspace.state);
+          } else {
+            // Seed this workspace in NeonDB using current/cached state
+            const cached = loadCachedState(activeSlug);
+            const fallbackName =
+              activeSlug === 'default' ? 'Main Ocean Workspace' : activeSlug;
+            setActiveName(fallbackName);
+            applyStateObject(cached);
+            await saveWorkspaceBySlug({
+              slug: activeSlug,
+              name: fallbackName,
+              state: cached,
+              customApiBase: customApiBase || undefined,
+            });
+          }
+
+          const refreshedIndex = await fetchWorkspacesIndex(customApiBase || undefined);
+          if (!cancelled) {
+            setWorkspaces(
+              refreshedIndex.workspaces.length > 0
+                ? refreshedIndex.workspaces
+                : [
+                    {
+                      slug: activeSlug,
+                      name: activeSlug === 'default' ? 'Main Ocean Workspace' : activeSlug,
+                      updatedAt: new Date().toISOString(),
+                    },
+                  ]
+            );
+            setAllowedUrls(refreshedIndex.allowedUrls);
+          }
+        }
+      } catch {
+        // Keep local cache operational if network/DB is unavailable
+      }
+    }
+
+    loadFromNeon();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSlug, customApiBase, applyStateObject]);
+
+  // Always cache locally, and debounce-save to NeonDB when configured
   useEffect(() => {
     try {
-      const stateToSave: SavedState = {
-        rows,
-        trendText,
-        targetBitrate,
-        mode,
-        invertStandaloneDecrease,
-        applyMethod,
-        setStartCrf,
-        pinnedStickers,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      localStorage.setItem(
+        `${CACHE_PREFIX}${activeSlug}`,
+        JSON.stringify(currentCalculatorState)
+      );
     } catch {
-      // Ignore storage errors in restricted contexts
+      // Ignore storage errors
     }
-  }, [
-    rows,
-    trendText,
-    targetBitrate,
-    mode,
-    invertStandaloneDecrease,
-    applyMethod,
-    setStartCrf,
-    pinnedStickers,
-  ]);
+
+    if (skipNextRemoteSaveRef.current) {
+      skipNextRemoteSaveRef.current = false;
+      return;
+    }
+
+    if (!neonConfigured) return;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        setSaveFeedback('saving');
+        const res = await saveWorkspaceBySlug({
+          slug: activeSlug,
+          name: activeName,
+          state: currentCalculatorState,
+          customApiBase: customApiBase || undefined,
+        });
+        if (res.workspace) {
+          setWorkspaces((prev) => {
+            const exists = prev.some((w) => w.slug === res.workspace!.slug);
+            const summary: WorkspaceSummary = {
+              slug: res.workspace!.slug,
+              name: res.workspace!.name,
+              updatedAt: res.workspace!.updatedAt,
+            };
+            return exists
+              ? prev.map((w) => (w.slug === summary.slug ? summary : w))
+              : [summary, ...prev];
+          });
+        }
+        setSaveFeedback('saved');
+        window.setTimeout(() => setSaveFeedback('idle'), 1500);
+      } catch {
+        setSaveFeedback('idle');
+      }
+    }, 550);
+
+    return () => window.clearTimeout(timer);
+  }, [activeSlug, activeName, currentCalculatorState, neonConfigured, customApiBase]);
 
   const parsedTrend = useMemo(
     () => parseTrendText(trendText, invertStandaloneDecrease),
@@ -324,6 +510,124 @@ export default function App() {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
+
+  const handleSelectWorkspace = (slug: string) => {
+    const clean = sanitizeWorkspaceSlug(slug);
+    const cached = loadCachedState(clean);
+    const matched = workspaces.find((w) => w.slug === clean);
+    setActiveSlug(clean);
+    setActiveName(matched?.name || (clean === 'default' ? 'Main Ocean Workspace' : clean));
+    applyStateObject(cached);
+  };
+
+  const handleManualSave = async () => {
+    if (!neonConfigured) {
+      setWorkspaceModalOpen(true);
+      return;
+    }
+    setSaveFeedback('saving');
+    try {
+      await saveWorkspaceBySlug({
+        slug: activeSlug,
+        name: activeName,
+        state: currentCalculatorState,
+        customApiBase: customApiBase || undefined,
+      });
+      setSaveFeedback('saved');
+      window.setTimeout(() => setSaveFeedback('idle'), 1500);
+    } catch {
+      setSaveFeedback('idle');
+    }
+  };
+
+  const handleCreateWorkspace = async (name: string, slug: string) => {
+    const cleanSlug = sanitizeWorkspaceSlug(slug);
+    const summary: WorkspaceSummary = {
+      slug: cleanSlug,
+      name,
+      updatedAt: new Date().toISOString(),
+    };
+    if (neonConfigured) {
+      const res = await saveWorkspaceBySlug({
+        slug: cleanSlug,
+        name,
+        state: currentCalculatorState,
+        customApiBase: customApiBase || undefined,
+      });
+      if (res.workspace) {
+        summary.updatedAt = res.workspace.updatedAt;
+      }
+    }
+    setWorkspaces((prev) => [summary, ...prev.filter((w) => w.slug !== cleanSlug)]);
+    setActiveSlug(cleanSlug);
+    setActiveName(name);
+  };
+
+  const handleRenameWorkspace = async (name: string) => {
+    setActiveName(name);
+    if (neonConfigured) {
+      await saveWorkspaceBySlug({
+        slug: activeSlug,
+        name,
+        state: currentCalculatorState,
+        customApiBase: customApiBase || undefined,
+      });
+    }
+    setWorkspaces((prev) =>
+      prev.map((w) => (w.slug === activeSlug ? { ...w, name } : w))
+    );
+  };
+
+  const handleDeleteWorkspace = async (slug: string) => {
+    if (slug === 'default') return;
+    if (neonConfigured) {
+      await removeWorkspaceBySlug(slug, customApiBase || undefined);
+    }
+    setWorkspaces((prev) => prev.filter((w) => w.slug !== slug));
+    if (activeSlug === slug) {
+      handleSelectWorkspace('default');
+    }
+  };
+
+  const handleAddAllowedUrl = async (originUrl: string, label: string) => {
+    const created = await registerWorkspaceUrl({
+      originUrl,
+      label,
+      customApiBase: customApiBase || undefined,
+    });
+    setAllowedUrls((prev) => {
+      const exists = prev.some((item) => item.originUrl === created.originUrl);
+      return exists
+        ? prev.map((item) => (item.originUrl === created.originUrl ? created : item))
+        : [...prev, created];
+    });
+  };
+
+  const handleRemoveAllowedUrl = async (id: number) => {
+    await removeWorkspaceUrl(id, customApiBase || undefined);
+    setAllowedUrls((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleChangeCustomApiBase = (nextUrl: string) => {
+    setCustomApiBase(nextUrl);
+    try {
+      if (nextUrl) {
+        localStorage.setItem(API_BASE_KEY, nextUrl);
+      } else {
+        localStorage.removeItem(API_BASE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const shareableCurrentWorkspaceUrl = useMemo(() => {
+    if (typeof window === 'undefined') return '';
+    const origin = window.location.origin;
+    return activeSlug === 'default'
+      ? `${origin}/`
+      : `${origin}/?workspace=${encodeURIComponent(activeSlug)}`;
+  }, [activeSlug]);
 
   const activeFieldDescriptor: ActiveFieldDescriptor = useMemo(() => {
     if (focusTarget.kind === 'target') {
@@ -510,6 +814,75 @@ export default function App() {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        {/* Workspace & Multi-URL Bar */}
+        <section
+          aria-label="Workspace switcher and URLs"
+          className="rounded-2xl bg-white/90 border border-[#E5CFE3] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#5D4C64]">
+              <span className="whitespace-nowrap">Workspace</span>
+              <select
+                value={activeSlug}
+                onChange={(e) => handleSelectWorkspace(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-[#FDF9FD] font-semibold text-xs text-[#162B38] focus:outline-none focus:border-[#DB2777]"
+              >
+                {workspaces.map((ws) => (
+                  <option key={ws.slug} value={ws.slug}>
+                    {ws.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <span className="text-xs font-mono text-[#6B5A70] truncate max-w-[260px]">
+              {activeSlug === 'default' ? 'Default URL' : `?workspace=${activeSlug}`}
+              {allowedUrls.length > 0 ? ` · ${allowedUrls.length} URLs` : ''}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleCopy(shareableCurrentWorkspaceUrl)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#FDF7FC] text-xs font-semibold text-[#162B38] whitespace-nowrap"
+            >
+              {copiedText === shareableCurrentWorkspaceUrl ? (
+                <Check className="w-3.5 h-3.5 text-[#0D9488]" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 text-[#6B5A70]" />
+              )}
+              <span>
+                {copiedText === shareableCurrentWorkspaceUrl ? 'Copied URL' : 'Copy Workspace URL'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleManualSave}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E5CFE3] bg-white hover:bg-[#EDF9F8] text-xs font-semibold text-[#162B38] whitespace-nowrap"
+            >
+              <Save className="w-3.5 h-3.5 text-[#0D9488]" />
+              <span>
+                {saveFeedback === 'saving'
+                  ? 'Saving…'
+                  : saveFeedback === 'saved'
+                    ? 'Saved'
+                    : 'Save'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWorkspaceModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FDF2F8] border border-[#F3C9DF] hover:bg-[#FCE7F3] text-xs font-semibold text-[#9D174D] whitespace-nowrap"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Workspaces &amp; URLs</span>
+            </button>
           </div>
         </section>
 
@@ -1150,6 +1523,24 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      <WorkspaceModal
+        open={workspaceModalOpen}
+        onClose={() => setWorkspaceModalOpen(false)}
+        neonConfigured={neonConfigured}
+        activeSlug={activeSlug}
+        activeName={activeName}
+        workspaces={workspaces}
+        allowedUrls={allowedUrls}
+        customApiBase={customApiBase}
+        onChangeCustomApiBase={handleChangeCustomApiBase}
+        onSelectWorkspace={handleSelectWorkspace}
+        onCreateWorkspace={handleCreateWorkspace}
+        onRenameWorkspace={handleRenameWorkspace}
+        onDeleteWorkspace={handleDeleteWorkspace}
+        onAddAllowedUrl={handleAddAllowedUrl}
+        onRemoveAllowedUrl={handleRemoveAllowedUrl}
+      />
     </div>
   );
 }
