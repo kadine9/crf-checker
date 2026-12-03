@@ -1,6 +1,7 @@
 export type CalculationMode = 'trend' | 'table' | 'blend';
 export type TrendApplyMethod = 'exact' | 'average';
 export type StickerId = 'tail' | 'shell' | 'nautilus' | 'seahorse' | 'crown' | 'jellyfish';
+export type AestheticTheme = 'mermaid';
 
 export interface AnchorRow {
   id: string;
@@ -18,6 +19,7 @@ export interface WorkspaceCalculatorState {
   applyMethod: TrendApplyMethod;
   setStartCrf: string;
   pinnedStickers: StickerId[];
+  theme?: AestheticTheme;
 }
 
 export interface WorkspaceSummary {

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, ExternalLink, Globe, Plus, Trash2, X } from 'lucide-react';
 import type { AllowedWorkspaceUrl, WorkspaceSummary } from '../types/workspace';
 import { normalizeHttpOrigin, sanitizeWorkspaceSlug } from '../types/workspace';
+import { WindowDots } from './MermaidDecor';
 
 interface WorkspaceModalProps {
   open: boolean;
@@ -48,6 +49,9 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
   const [busy, setBusy] = useState(false);
 
   if (!open) return null;
+
+  const headerGrad = 'from-[#CDF4FA]/90 via-[#EFFCFE]/85 to-[#C4EFF8]/90';
+  const ctaClass = 'glossy-cta-mermaid text-white';
 
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
   const isCurrentRegistered = allowedUrls.some((u) => u.originUrl === currentOrigin);
@@ -151,29 +155,37 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#173B50]/35 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#123B52]/35 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="workspace-modal-title"
     >
-      <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[28px] bg-white border border-[#C9E5EB] shadow-[0_24px_60px_rgba(22,43,56,0.2)]">
-        {/* Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-[#DDEEF2]">
-          <div>
-            <h2 id="workspace-modal-title" className="font-display text-lg font-bold text-[#173B50]">
-              Workspaces &amp; Allowed URLs
-            </h2>
-            <p className="text-xs text-[#557184] mt-0.5">
-              {neonConfigured
-                ? 'Syncs your calculator state and multiple workspace URLs to NeonDB.'
-                : 'Add DATABASE_URL in server secrets or Netlify environment variables to enable NeonDB sync across URLs.'}
-            </p>
+      <div className="pearl-window w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[28px]">
+        {/* Window Bar */}
+        <div
+          className={`flex items-center justify-between gap-4 px-6 py-3.5 bg-gradient-to-r ${headerGrad} border-b border-white/85`}
+        >
+          <div className="flex items-center gap-3">
+            <WindowDots />
+            <div>
+              <h2
+                id="workspace-modal-title"
+                className="text-base font-bold text-[var(--pearl-ink)]"
+              >
+                Workspaces &amp; Allowed URLs
+              </h2>
+              <p className="text-xs text-[var(--pearl-muted)]">
+                {neonConfigured
+                  ? 'Syncs your calculator state and multiple workspace URLs to NeonDB.'
+                  : 'Add DATABASE_URL in server secrets or Netlify environment variables to sync across URLs.'}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close workspace settings"
-            className="p-2 rounded-xl text-[#557184] hover:text-[#173B50] hover:bg-[#EFF9FB] focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
+            className="p-2 rounded-full bg-white/80 hover:bg-white text-[var(--pearl-ink)] border border-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -181,7 +193,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
         <div className="p-6 space-y-6">
           {errorMsg && (
-            <div className="px-4 py-2.5 rounded-xl bg-[#EAF8FA] border border-[#B9E1E9] text-xs font-medium text-[#087F93]">
+            <div className="px-4 py-2.5 rounded-xl bg-white/90 border border-white text-xs font-semibold text-[var(--pearl-accent-deep)]">
               {errorMsg}
             </div>
           )}
@@ -189,8 +201,8 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
           {/* Section 1: Saved Workspaces */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-[#173B50]">Saved Workspaces</h3>
-              <span className="text-xs font-mono text-[#557184]">
+              <h3 className="text-sm font-bold text-[var(--pearl-ink)]">Saved Workspaces</h3>
+              <span className="text-xs font-mono text-[var(--pearl-muted)]">
                 Active: ?workspace={activeSlug}
               </span>
             </div>
@@ -201,25 +213,25 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                 value={renameDraft}
                 onChange={(e) => setRenameDraft(e.target.value)}
                 placeholder="Workspace name"
-                className="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-[#C9E5EB] bg-[#F4FBFC] text-xs font-medium text-[#173B50] focus:outline-none focus:border-[#0B91AA]"
+                className="pearl-glass-cell flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs font-medium text-[var(--pearl-ink)] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="px-3.5 py-2 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap"
+                className="pearl-glass-cell px-3.5 py-2 rounded-xl hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
               >
                 Rename Current
               </button>
             </form>
 
-            <div className="divide-y divide-[#EAF4F6] border border-[#DDEEF2] rounded-2xl overflow-hidden">
+            <div className="pearl-glass-cell divide-y divide-white/70 rounded-2xl overflow-hidden">
               {workspaces.map((ws) => {
                 const isCurrent = ws.slug === activeSlug;
                 return (
                   <div
                     key={ws.slug}
                     className={`flex items-center justify-between gap-3 px-4 py-2.5 text-xs ${
-                      isCurrent ? 'bg-[#EAF8FA]' : 'bg-white hover:bg-[#F4FBFC]'
+                      isCurrent ? 'bg-white/90' : 'bg-white/45 hover:bg-white/75'
                     }`}
                   >
                     <button
@@ -230,16 +242,18 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                       }}
                       className="flex-1 text-left min-w-0"
                     >
-                      <span className="block font-semibold text-[#173B50] truncate">
+                      <span className="block font-semibold text-[var(--pearl-ink)] truncate">
                         {ws.name}
                       </span>
-                      <span className="block font-mono text-[11px] text-[#557184] truncate">
+                      <span className="block font-mono text-[11px] text-[var(--pearl-muted)] truncate">
                         ?workspace={ws.slug}
                       </span>
                     </button>
                     <div className="flex items-center gap-2 shrink-0">
                       {isCurrent && (
-                        <span className="text-[11px] font-semibold text-[#0B91AA]">Active</span>
+                        <span className="text-[11px] font-bold text-[var(--pearl-accent)]">
+                          Active
+                        </span>
                       )}
                       {ws.slug !== 'default' && (
                         <button
@@ -247,7 +261,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                           disabled={busy}
                           onClick={() => onDeleteWorkspace(ws.slug)}
                           aria-label={`Delete workspace ${ws.name}`}
-                          className="p-1.5 rounded-lg text-[#557184] hover:text-[#087F93] hover:bg-white"
+                          className="p-1.5 rounded-lg text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)] hover:bg-white"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -264,12 +278,12 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                 value={newWorkspaceName}
                 onChange={(e) => setNewWorkspaceName(e.target.value)}
                 placeholder="New workspace name (e.g. Anime 1080p)"
-                className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-[#C9E5EB] bg-white text-xs text-[#173B50] focus:outline-none focus:border-[#0E9DB2]"
+                className="pearl-glass-cell flex-1 min-w-[200px] px-3 py-2 rounded-xl text-xs text-[var(--pearl-ink)] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={busy || !newWorkspaceName.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E9DB2] hover:bg-[#087F93] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full disabled:opacity-50 text-xs font-semibold whitespace-nowrap ${ctaClass}`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create Workspace</span>
@@ -278,13 +292,13 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
           </div>
 
           {/* Section 2: Multiple Workspace URLs */}
-          <div className="pt-5 border-t border-[#DDEEF2] space-y-3">
+          <div className="pt-5 border-t border-white/80 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-[#173B50]">
+                <h3 className="text-sm font-bold text-[var(--pearl-ink)]">
                   Allowed Workspace URLs ({allowedUrls.length})
                 </h3>
-                <p className="text-xs text-[#557184]">
+                <p className="text-xs text-[var(--pearl-muted)]">
                   Add Netlify, AI Studio, or custom domains allowed to share and open your NeonDB
                   workspaces.
                 </p>
@@ -294,7 +308,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={handleRegisterCurrent}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] text-xs font-semibold text-[#0E6478] whitespace-nowrap"
+                  className="pearl-glass-cell inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
                 >
                   <Globe className="w-3.5 h-3.5" />
                   <span>Add Current URL</span>
@@ -308,19 +322,19 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                 value={newOriginInput}
                 onChange={(e) => setNewOriginInput(e.target.value)}
                 placeholder="https://your-app.netlify.app"
-                className="sm:col-span-6 px-3 py-2 rounded-xl border border-[#C9E5EB] bg-white font-mono text-xs text-[#173B50] focus:outline-none focus:border-[#0B91AA]"
+                className="pearl-glass-cell sm:col-span-6 px-3 py-2 rounded-xl font-mono text-xs text-[var(--pearl-ink)] focus:outline-none"
               />
               <input
                 type="text"
                 value={newOriginLabel}
                 onChange={(e) => setNewOriginLabel(e.target.value)}
                 placeholder="Label (e.g. Netlify Prod)"
-                className="sm:col-span-3 px-3 py-2 rounded-xl border border-[#C9E5EB] bg-white text-xs text-[#173B50] focus:outline-none focus:border-[#0B91AA]"
+                className="pearl-glass-cell sm:col-span-3 px-3 py-2 rounded-xl text-xs text-[var(--pearl-ink)] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={busy || !newOriginInput.trim() || !neonConfigured}
-                className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B91AA] hover:bg-[#087F93] disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
+                className={`sm:col-span-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full disabled:opacity-50 text-xs font-semibold whitespace-nowrap ${ctaClass}`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add URL</span>
@@ -328,7 +342,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
             </form>
 
             {/* Shareable links across every registered URL */}
-            <div className="divide-y divide-[#EAF4F6] border border-[#DDEEF2] rounded-2xl overflow-hidden">
+            <div className="pearl-glass-cell divide-y divide-white/70 rounded-2xl overflow-hidden">
               {uniqueShareOrigins.map((origin) => {
                 const dbRecord = allowedUrls.find((u) => u.originUrl === origin);
                 const fullWorkspaceUrl = buildShareLink(origin, activeSlug);
@@ -337,20 +351,20 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                 return (
                   <div
                     key={origin}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs bg-white"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs bg-white/55"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 font-semibold text-[#173B50]">
+                      <div className="flex items-center gap-2 font-semibold text-[var(--pearl-ink)]">
                         <span className="truncate">
                           {dbRecord?.label || (origin === currentOrigin ? 'Current Host' : 'Host')}
                         </span>
                         {origin === currentOrigin && (
-                          <span className="text-[11px] font-medium text-[#0E9DB2]">
+                          <span className="text-[11px] font-medium text-[var(--pearl-accent)]">
                             · Active Tab
                           </span>
                         )}
                       </div>
-                      <div className="font-mono text-[11px] text-[#557184] truncate">
+                      <div className="font-mono text-[11px] text-[var(--pearl-muted)] truncate">
                         {fullWorkspaceUrl}
                       </div>
                     </div>
@@ -359,16 +373,20 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyLink(fullWorkspaceUrl)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] hover:bg-[#F2FAFC] text-[11px] font-semibold text-[#173B50]"
+                        className="pearl-glass-cell inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-white text-[11px] font-semibold text-[var(--pearl-ink)]"
                       >
-                        {isCopied ? <Check className="w-3 h-3 text-[#0E9DB2]" /> : <Copy className="w-3 h-3" />}
+                        {isCopied ? (
+                          <Check className="w-3 h-3 text-[var(--pearl-accent)]" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
                         <span>{isCopied ? 'Copied' : 'Copy Link'}</span>
                       </button>
                       <a
                         href={fullWorkspaceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 rounded-lg border border-[#C9E5EB] hover:bg-[#F2FAFC] text-[#315A70]"
+                        className="pearl-glass-cell p-1.5 rounded-lg hover:bg-white text-[var(--pearl-ink)]"
                         title="Open workspace URL in new tab"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -379,7 +397,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                           disabled={busy}
                           onClick={() => onRemoveAllowedUrl(dbRecord.id)}
                           aria-label={`Remove ${origin}`}
-                          className="p-1.5 rounded-lg text-[#557184] hover:text-[#087F93] hover:bg-[#EAF8FA]"
+                          className="p-1.5 rounded-lg text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)] hover:bg-white"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -392,11 +410,11 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
           </div>
 
           {/* Section 3: Optional Cross-Host API Origin */}
-          <div className="pt-5 border-t border-[#DDEEF2] space-y-2">
-            <h3 className="text-xs font-bold text-[#173B50]">
+          <div className="pt-5 border-t border-white/80 space-y-2">
+            <h3 className="text-xs font-bold text-[var(--pearl-ink)]">
               Optional Remote API Host (for separate static mirrors)
             </h3>
-            <p className="text-xs text-[#557184]">
+            <p className="text-xs text-[var(--pearl-muted)]">
               Leave blank to use this site&apos;s own <span className="font-mono">/api</span> routes.
               If another frontend URL shares your NeonDB API host, enter that API origin URL here.
             </p>
@@ -406,11 +424,11 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
                 value={apiBaseDraft}
                 onChange={(e) => setApiBaseDraft(e.target.value)}
                 placeholder="Same origin (/api)"
-                className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-[#C9E5EB] bg-[#F4FBFC] font-mono text-xs text-[#173B50] focus:outline-none focus:border-[#0E9DB2]"
+                className="pearl-glass-cell flex-1 min-w-[200px] px-3 py-2 rounded-xl font-mono text-xs text-[var(--pearl-ink)] focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-3.5 py-2 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap"
+                className="pearl-glass-cell px-3.5 py-2 rounded-xl hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
               >
                 Apply API Host
               </button>

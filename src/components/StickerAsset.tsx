@@ -18,7 +18,7 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     alt: 'Iridescent teal mermaid tail die-cut sticker',
     accentColor: '#0E9DB2',
     rotation: '-rotate-6',
-    bgTone: 'bg-[#EFF9FA]',
+    bgTone: 'bg-white/95',
   },
   {
     id: 'shell',
@@ -27,7 +27,7 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     alt: 'Glowing pearl scallop seashell die-cut sticker',
     accentColor: '#0B91AA',
     rotation: 'rotate-6',
-    bgTone: 'bg-[#EFF9FA]',
+    bgTone: 'bg-white/95',
   },
   {
     id: 'crown',
@@ -36,16 +36,16 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     alt: 'Pastel pearl and sea-glass mermaid tiara die-cut sticker',
     accentColor: '#66C5D1',
     rotation: '-rotate-3',
-    bgTone: 'bg-[#F3F8FA]',
+    bgTone: 'bg-white/95',
   },
   {
     id: 'jellyfish',
     name: 'Dreamy Jellyfish',
     src: '/src/assets/images/sticker_jellyfish_pearls_1796137227094.jpg',
     alt: 'Pastel rose-pink and aqua jellyfish die-cut sticker',
-    accentColor: '#668CCB',
+    accentColor: '#D94684',
     rotation: 'rotate-3',
-    bgTone: 'bg-[#F3F8FA]',
+    bgTone: 'bg-white/95',
   },
   {
     id: 'nautilus',
@@ -54,7 +54,7 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     alt: 'Spiral nautilus shell and coral die-cut sticker',
     accentColor: '#0891B2',
     rotation: '-rotate-3',
-    bgTone: 'bg-[#EFF9FA]',
+    bgTone: 'bg-white/95',
   },
   {
     id: 'seahorse',
@@ -63,7 +63,7 @@ export const MERMAID_STICKERS: MermaidSticker[] = [
     alt: 'Ocean seahorse with sea-kelp die-cut sticker',
     accentColor: '#0E9DB2',
     rotation: 'rotate-6',
-    bgTone: 'bg-[#EFF9FA]',
+    bgTone: 'bg-white/95',
   },
 ];
 
@@ -83,7 +83,7 @@ export const StickerArtwork: React.FC<StickerBadgeProps> = ({
   if (imgFailed) {
     return (
       <div
-        className={`${sizeClass} ${className} rounded-full ${sticker.bgTone} border-[3px] border-white flex items-center justify-center sticker-frame`}
+        className={`${sizeClass} ${className} rounded-full ${sticker.bgTone} border-[3px] border-white flex items-center justify-center sticker-frame ring-1 ring-white/80`}
         aria-label={sticker.alt}
       >
         <svg viewBox="0 0 48 48" className="w-9 h-9" fill="none">
@@ -101,14 +101,14 @@ export const StickerArtwork: React.FC<StickerBadgeProps> = ({
 
   return (
     <div
-      className={`${sizeClass} ${className} rounded-[22px] overflow-hidden ${sticker.bgTone} border-[3px] border-white sticker-frame shrink-0`}
+      className={`${sizeClass} ${className} rounded-full overflow-hidden ${sticker.bgTone} border-[3px] border-white ring-1 ring-white/90 sticker-frame shrink-0`}
     >
       <img
         src={sticker.src}
         alt={sticker.alt}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className="w-full h-full object-cover select-none"
+        className="w-full h-full object-cover scale-110 select-none"
         draggable={false}
       />
     </div>

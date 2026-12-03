@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import type {
+  AestheticTheme,
   AllowedWorkspaceUrl,
   AnchorRow,
   CalculationMode,
@@ -13,6 +14,7 @@ import { normalizeHttpOrigin, sanitizeWorkspaceSlug } from '../types/workspace.t
 
 const VALID_MODES: ReadonlySet<CalculationMode> = new Set(['trend', 'table', 'blend']);
 const VALID_APPLY_METHODS: ReadonlySet<TrendApplyMethod> = new Set(['exact', 'average']);
+const VALID_THEMES: ReadonlySet<AestheticTheme> = new Set(['mermaid']);
 const VALID_STICKERS: ReadonlySet<StickerId> = new Set([
   'tail',
   'shell',
@@ -116,6 +118,10 @@ export function validateWorkspaceState(input: unknown): WorkspaceCalculatorState
       )
     : ['tail', 'shell', 'crown', 'jellyfish', 'nautilus', 'seahorse'];
 
+  const theme: AestheticTheme = VALID_THEMES.has(obj.theme as AestheticTheme)
+    ? (obj.theme as AestheticTheme)
+    : 'mermaid';
+
   return {
     rows,
     trendText,
@@ -125,6 +131,7 @@ export function validateWorkspaceState(input: unknown): WorkspaceCalculatorState
     applyMethod,
     setStartCrf,
     pinnedStickers,
+    theme,
   };
 }
 

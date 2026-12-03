@@ -1,12 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
+  BarChart3,
+  Calculator,
   Check,
   Copy,
+  FolderOpen,
   Globe,
+  Heart,
+  Home,
+  ListOrdered,
   Plus,
   RotateCcw,
   Save,
+  Settings,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
@@ -20,6 +28,16 @@ import { MERMAID_STICKERS, MermaidSticker, StickerArtwork } from './components/S
 import { BitrateCurveChart } from './components/BitrateCurveChart';
 import { ActiveFieldDescriptor, CalculatorKeypad } from './components/CalculatorKeypad';
 import { WorkspaceModal } from './components/WorkspaceModal';
+import {
+  CoralSeahorseSvg,
+  HeroMermaidSvg,
+  PearlPotionSvg,
+  PearlShellSvg,
+  StarfishSvg,
+  ThemeHeartIcon,
+  WaterCausticsBackdrop,
+  WindowDots,
+} from './components/MermaidDecor';
 import type {
   AllowedWorkspaceUrl,
   WorkspaceCalculatorState,
@@ -104,6 +122,8 @@ type FocusTarget =
   | { kind: 'target' }
   | { kind: 'row'; rowId: string; field: 'labelNumber' | 'crf' | 'bitrate' };
 
+type SidebarNavId = 'home' | 'workspaces' | 'calculator' | 'trends' | 'ladder' | 'stickers';
+
 type SavedState = WorkspaceCalculatorState;
 
 const ALL_STICKER_IDS: Array<MermaidSticker['id']> = [
@@ -124,6 +144,7 @@ const DEFAULT_STATE: SavedState = {
   applyMethod: 'exact',
   setStartCrf: '',
   pinnedStickers: ALL_STICKER_IDS,
+  theme: 'mermaid',
 };
 
 function getInitialWorkspaceSlug(): string {
@@ -167,6 +188,7 @@ function loadCachedState(slug: string): SavedState {
       pinnedStickers: Array.isArray(parsed.pinnedStickers)
         ? parsed.pinnedStickers
         : DEFAULT_STATE.pinnedStickers,
+      theme: 'mermaid',
     };
   } catch {
     return DEFAULT_STATE;
@@ -207,6 +229,8 @@ export default function App() {
     initial.pinnedStickers
   );
 
+  const [activeNav, setActiveNav] = useState<SidebarNavId>('home');
+  const [stickerDrawerOpen, setStickerDrawerOpen] = useState<boolean>(false);
   const [focusTarget, setFocusTarget] = useState<FocusTarget>({ kind: 'target' });
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
@@ -223,6 +247,7 @@ export default function App() {
       applyMethod,
       setStartCrf,
       pinnedStickers,
+      theme: 'mermaid',
     }),
     [
       rows,
@@ -280,7 +305,6 @@ export default function App() {
             setActiveName(wsRes.workspace.name);
             applyStateObject(wsRes.workspace.state);
           } else {
-            // Seed this workspace in NeonDB using current/cached state
             const cached = loadCachedState(activeSlug);
             const fallbackName =
               activeSlug === 'default' ? 'Main Ocean Workspace' : activeSlug;
@@ -698,253 +722,383 @@ export default function App() {
     }
   };
 
+  const scrollToSection = (navId: SidebarNavId, elementId?: string) => {
+    setActiveNav(navId);
+    if (navId === 'workspaces') {
+      setWorkspaceModalOpen(true);
+      return;
+    }
+    if (navId === 'stickers') {
+      setStickerDrawerOpen((prev) => !prev);
+      return;
+    }
+    if (elementId && typeof document !== 'undefined') {
+      document.getElementById(elementId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const isStickerPinned = (id: MermaidSticker['id']) => pinnedStickers.includes(id);
   const getSticker = (id: MermaidSticker['id']) => MERMAID_STICKERS.find((s) => s.id === id)!;
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden">
-      {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="border-b border-[#C6E3E9] bg-white/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-[1260px] mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
-          <a
-            href="#top"
-            className="font-display text-xl font-bold tracking-tight text-[#173B50] whitespace-nowrap shrink-0"
-          >
-            PearlCRF
-          </a>
+    <div className="theme-mermaid min-h-screen flex flex-col relative overflow-x-hidden">
+      <WaterCausticsBackdrop />
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#315A70]">
-            <a
-              href="#calculator"
-              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              Calculator
-            </a>
-            <a
-              href="#trend-parser"
-              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              Trend Parser
-            </a>
-            <a
-              href="#crf-ladder"
-              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              CRF Ladder
-            </a>
-            <a
-              href="#presets"
-              className="hover:text-[#0B91AA] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              Presets
-            </a>
-          </nav>
+      {/* Extra Ambient Floating Margin Stickers on Wide Desktop Screens */}
+      {isStickerPinned('crown') && (
+        <div className="hidden 2xl:block fixed right-5 top-44 z-10 pointer-events-none float-sticker-b">
+          <StickerArtwork sticker={getSticker('crown')} sizeClass="w-20 h-20" className="rotate-12" />
+        </div>
+      )}
+      {isStickerPinned('jellyfish') && (
+        <div className="hidden 2xl:block fixed right-7 bottom-24 z-10 pointer-events-none float-sticker-a">
+          <StickerArtwork sticker={getSticker('jellyfish')} sizeClass="w-20 h-20" className="-rotate-6" />
+        </div>
+      )}
 
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={handleResetAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl border border-[#C6E3E9] bg-white hover:bg-[#EFF9FB] text-[#173B50] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-[#0B91AA]" />
-              <span>Reset</span>
-            </button>
+      {/* Luminous Mermaid Pearl Hero Header */}
+      <header id="top" className="relative z-20 max-w-[1380px] w-full mx-auto px-4 sm:px-6 pt-4 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Left Hero Lockup: Pearl Scallop Shell + Calligraphic Pearl CRF Title */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="shrink-0 -ml-1 float-sticker-a">
+              <PearlShellSvg className="w-20 h-18 sm:w-24 sm:h-20" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-none text-[#0C87A1] drop-shadow-[0_2px_6px_rgba(255,255,255,0.95)]">
+                  Pearl CRF
+                </h1>
+                <ThemeHeartIcon className="w-6 h-6 sm:w-7 sm:h-7" />
+              </div>
+              <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--pearl-ink)]">
+                <span aria-hidden="true">♡</span>
+                <span>Mermaid Pearl Bitrate Studio</span>
+                <span className="hidden sm:inline text-[var(--pearl-muted)] font-medium">
+                  · {activeName}
+                </span>
+                <span aria-hidden="true">♡</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Right Hero Decor: Sitting Mermaid + Tagline + Circular Pearl Icon Actions */}
+          <div className="flex items-center gap-3 sm:gap-5 ml-auto">
+            <div className="hidden md:flex items-center gap-2">
+              <HeroMermaidSvg className="w-32 h-24 -mb-2" />
+              <div className="text-right">
+                <p className="font-display text-lg sm:text-xl font-bold text-[var(--pearl-ink)] whitespace-nowrap">
+                  Dream · Calculate · Create ♡
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setWorkspaceModalOpen(true)}
+                title="Workspaces and NeonDB URLs"
+                aria-label="Workspaces and NeonDB URLs"
+                className="pearl-glass-cell w-10 h-10 rounded-full flex items-center justify-center text-[var(--pearl-ink)] hover:scale-105"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setStickerDrawerOpen((v) => !v)}
+                title="Toggle floating sticker tray"
+                aria-label="Toggle floating sticker tray"
+                className="pearl-glass-cell w-10 h-10 rounded-full flex items-center justify-center text-[var(--pearl-accent)] hover:scale-105"
+              >
+                <Heart className="w-4 h-4 fill-current" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main id="top" className="flex-1 max-w-[1260px] w-full mx-auto px-6 py-8 space-y-6 relative">
-        {/* Extra Ambient Floating Margin Stickers on Wide Screens */}
-        {isStickerPinned('crown') && (
-          <div className="hidden 2xl:block fixed left-5 top-28 z-10 pointer-events-none float-sticker-a">
-            <StickerArtwork sticker={getSticker('crown')} sizeClass="w-20 h-20" className="-rotate-12" />
-          </div>
-        )}
-        {isStickerPinned('jellyfish') && (
-          <div className="hidden 2xl:block fixed right-6 top-36 z-10 pointer-events-none float-sticker-b">
-            <StickerArtwork sticker={getSticker('jellyfish')} sizeClass="w-20 h-20" className="rotate-12" />
-          </div>
-        )}
-        {isStickerPinned('seahorse') && (
-          <div className="hidden 2xl:block fixed left-6 bottom-20 z-10 pointer-events-none float-sticker-b">
-            <StickerArtwork sticker={getSticker('seahorse')} sizeClass="w-18 h-18" className="rotate-6" />
-          </div>
-        )}
-        {isStickerPinned('nautilus') && (
-          <div className="hidden 2xl:block fixed right-6 bottom-20 z-10 pointer-events-none float-sticker-a">
-            <StickerArtwork sticker={getSticker('nautilus')} sizeClass="w-18 h-18" className="-rotate-6" />
-          </div>
-        )}
-
-        {/* Intro & Mermaid Sticker Dock */}
-        <section className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="max-w-2xl relative">
-            <h1 className="font-display text-[clamp(1.75rem,3vw,2.45rem)] font-bold tracking-tight text-[#173B50] leading-tight [text-wrap:balance]">
-              Pearl CRF
-            </h1>
-            <p className="mt-2 text-[15px] text-[#496779] leading-relaxed">
-              Your little sea-glass workspace for CRF and bitrate predictions. Enter measured values in kbps, paste percentage trends like{' '}
-              <span className="font-mono text-[#173B50]">12% increase at crf 23 to 22</span> or full
-              Up &amp; Down comparison tables, and find the exact CRF for your target bitrate.
-            </p>
-          </div>
-
-          {/* Interactive Sticker Tray (All 6 Stickers) */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
-            <span className="text-xs font-medium text-[#557184] whitespace-nowrap">
-              Floating Stickers
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {MERMAID_STICKERS.map((sticker) => {
-                const pinned = isStickerPinned(sticker.id);
-                return (
-                  <button
-                    key={sticker.id}
-                    type="button"
-                    onClick={() => togglePinnedSticker(sticker.id)}
-                    title={`${pinned ? 'Hide' : 'Float'} ${sticker.name} sticker`}
-                    className={`p-1 rounded-[20px] transition-transform focus-visible:outline-2 focus-visible:outline-[#0B91AA] ${
-                      pinned
-                        ? 'ring-2 ring-[#0B91AA] bg-white -translate-y-0.5'
-                        : 'opacity-55 hover:opacity-100 hover:-translate-y-0.5'
-                    }`}
-                  >
-                    <StickerArtwork sticker={sticker} sizeClass="w-11 h-11" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Workspace & Multi-URL Bar */}
-        <section
-          aria-label="Workspace switcher and URLs"
-          className="rounded-2xl bg-white/90 border border-[#C9E5EB] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      {/* Main Shell: Left Frosted Sidebar Rail + Frosted Windows Content */}
+      <div className="relative z-20 flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row gap-6 items-start">
+        {/* Left Frosted Sidebar Navigation Rail */}
+        <aside
+          aria-label="Workspace navigation"
+          className="pearl-sidebar w-full lg:w-[104px] shrink-0 rounded-[30px] p-2.5 lg:py-4 flex lg:flex-col items-center justify-between gap-2 lg:sticky lg:top-4"
         >
-          <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#315A70]">
-              <span className="whitespace-nowrap">Workspace</span>
-              <select
-                value={activeSlug}
-                onChange={(e) => handleSelectWorkspace(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-[#F4FBFC] font-semibold text-xs text-[#173B50] focus:outline-none focus:border-[#0B91AA]"
-              >
-                {workspaces.map((ws) => (
-                  <option key={ws.slug} value={ws.slug}>
-                    {ws.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <nav className="flex lg:flex-col items-center gap-1.5 w-full overflow-x-auto lg:overflow-visible">
+            {(
+              [
+                { id: 'home', label: 'Home', icon: Home },
+                { id: 'workspaces', label: 'Workspaces', icon: FolderOpen },
+                { id: 'calculator', label: 'Calculator', icon: Calculator, targetId: 'calculator' },
+                { id: 'trends', label: 'Trends', icon: BarChart3, targetId: 'trend-parser' },
+                { id: 'ladder', label: 'Ladder', icon: ListOrdered, targetId: 'crf-ladder' },
+                { id: 'stickers', label: 'Stickers', icon: Sparkles },
+              ] as Array<{
+                id: SidebarNavId;
+                label: string;
+                icon: React.ComponentType<{ className?: string }>;
+                targetId?: string;
+              }>
+            ).map((item) => {
+              const Icon = item.icon;
+              const isSelected = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id, item.targetId)}
+                  className={`flex-1 lg:flex-none lg:w-full px-3 py-2.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all whitespace-nowrap shrink-0 ${
+                    isSelected
+                      ? 'bg-gradient-to-b from-[#BFF1FA] to-[#E5FAFD] text-[#0A6C82] ring-2 ring-white shadow-sm'
+                      : 'text-[var(--pearl-ink)]/85 hover:bg-white/60'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
-            <span className="text-xs font-mono text-[#557184] truncate max-w-[260px]">
-              {activeSlug === 'default' ? 'Default URL' : `?workspace=${activeSlug}`}
-              {allowedUrls.length > 0 ? ` · ${allowedUrls.length} URLs` : ''}
-            </span>
+          {/* Bottom Pearl Potion Bottle on Desktop Sidebar */}
+          <div className="hidden lg:flex flex-col items-center pt-4 mt-2 border-t border-white/70 w-full">
+            <PearlPotionSvg className="w-20 h-22 float-sticker-b" />
           </div>
+        </aside>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleCopy(shareableCurrentWorkspaceUrl)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap"
+        {/* Main Frosted Content Workspace */}
+        <main className="flex-1 min-w-0 w-full space-y-5">
+          {/* Collapsible Floating Sticker Tray */}
+          {stickerDrawerOpen && (
+            <section
+              aria-label="Floating sticker selector"
+              className="pearl-window rounded-[24px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
             >
-              {copiedText === shareableCurrentWorkspaceUrl ? (
-                <Check className="w-3.5 h-3.5 text-[#0E9DB2]" />
-              ) : (
-                <Copy className="w-3.5 h-3.5 text-[#557184]" />
-              )}
-              <span>
-                {copiedText === shareableCurrentWorkspaceUrl ? 'Copied URL' : 'Copy Workspace URL'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleManualSave}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#E6F7F8] text-xs font-semibold text-[#173B50] whitespace-nowrap"
-            >
-              <Save className="w-3.5 h-3.5 text-[#0E9DB2]" />
-              <span>
-                {saveFeedback === 'saving'
-                  ? 'Saving…'
-                  : saveFeedback === 'saved'
-                    ? 'Saved'
-                    : 'Save'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setWorkspaceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] text-xs font-semibold text-[#0E6478] whitespace-nowrap"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              <span>Workspaces &amp; URLs</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Preset Sticker Strip */}
-        <section
-          id="presets"
-          aria-label="Quick presets"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
-        >
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => handleLoadPreset(preset)}
-              className="text-left px-4 py-3.5 rounded-2xl bg-white/95 border border-[#C9E5EB] hover:border-[#0B91AA] hover:bg-[#F2FAFC] transition-colors focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
-            >
-              <span className="block text-sm font-semibold text-[#173B50] truncate">
-                {preset.title}
-              </span>
-              <span className="block text-xs text-[#557184] mt-0.5 truncate">
-                {preset.subtitle}
-              </span>
-            </button>
-          ))}
-        </section>
-
-        {/* Main Calculator Deck + Curve / Ladder Workspace */}
-        <section
-          id="calculator"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative pt-2"
-        >
-          {/* Left Column: Calculator Deck */}
-          <div className="lg:col-span-7 relative">
-            {/* Floating Corner Stickers on Calculator Deck */}
-            {isStickerPinned('tail') && (
-              <div className="hidden md:block absolute -left-6 -top-6 z-20 pointer-events-none float-sticker-a">
-                <StickerArtwork sticker={getSticker('tail')} sizeClass="w-16 h-16" className="-rotate-12" />
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--pearl-ink)]">
+                <ThemeHeartIcon className="w-4 h-4" />
+                <span>Pin or hide floating ocean stickers around your calculator</span>
               </div>
-            )}
-            {isStickerPinned('crown') && (
-              <div className="hidden md:block absolute right-6 -top-7 z-20 pointer-events-none float-sticker-b">
-                <StickerArtwork sticker={getSticker('crown')} sizeClass="w-14 h-14" className="rotate-6" />
-              </div>
-            )}
-            {isStickerPinned('jellyfish') && (
-              <div className="hidden md:block absolute -left-6 -bottom-6 z-20 pointer-events-none float-sticker-b">
-                <StickerArtwork sticker={getSticker('jellyfish')} sizeClass="w-16 h-16" className="rotate-6" />
-              </div>
-            )}
-
-            <div className="rounded-[28px] bg-white/95 border border-[#C9E5EB] shadow-[0_12px_34px_rgba(139,77,128,0.08)] divide-y divide-[#E1EEF1]">
-              {/* Section 1: Sea-Glass Result Readout + Target Bitrate */}
-              <div className="p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <label
-                      htmlFor="target-bitrate-input"
-                      className="block text-xs font-semibold text-[#315A70] mb-1.5"
+              <div className="flex flex-wrap items-center gap-2">
+                {MERMAID_STICKERS.map((sticker) => {
+                  const pinned = isStickerPinned(sticker.id);
+                  return (
+                    <button
+                      key={sticker.id}
+                      type="button"
+                      onClick={() => togglePinnedSticker(sticker.id)}
+                      title={`${pinned ? 'Hide' : 'Float'} ${sticker.name} sticker`}
+                      className={`p-1 rounded-full transition-transform ${
+                        pinned
+                          ? 'ring-2 ring-[var(--pearl-accent)] bg-white -translate-y-0.5'
+                          : 'opacity-50 hover:opacity-100'
+                      }`}
                     >
-                      Target Bitrate (kbps)
-                    </label>
-                    <div className="flex items-center gap-2">
+                      <StickerArtwork sticker={sticker} sizeClass="w-10 h-10" />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Compact Workspace Switcher + Multi-URL & Preset Strip */}
+          <section
+            aria-label="Workspace switcher and URLs"
+            className="pearl-window rounded-[24px] px-4 py-3 flex flex-col gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <label className="flex items-center gap-2 text-xs font-bold text-[var(--pearl-ink)]">
+                  <span className="whitespace-nowrap">Workspace</span>
+                  <select
+                    value={activeSlug}
+                    onChange={(e) => handleSelectWorkspace(e.target.value)}
+                    className="pearl-glass-cell px-3 py-1.5 rounded-xl font-semibold text-xs text-[var(--pearl-ink)] focus:outline-none"
+                  >
+                    {workspaces.map((ws) => (
+                      <option key={ws.slug} value={ws.slug}>
+                        {ws.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <span className="text-xs font-mono text-[var(--pearl-muted)] truncate max-w-[240px]">
+                  {activeSlug === 'default' ? 'Default URL' : `?workspace=${activeSlug}`}
+                  {allowedUrls.length > 0 ? ` · ${allowedUrls.length} URLs` : ''}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(shareableCurrentWorkspaceUrl)}
+                  className="pearl-glass-cell inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
+                >
+                  {copiedText === shareableCurrentWorkspaceUrl ? (
+                    <Check className="w-3.5 h-3.5 text-[var(--pearl-accent)]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-[var(--pearl-muted)]" />
+                  )}
+                  <span>
+                    {copiedText === shareableCurrentWorkspaceUrl
+                      ? 'Copied URL'
+                      : 'Copy URL'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleManualSave}
+                  className="pearl-glass-cell inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
+                >
+                  <Save className="w-3.5 h-3.5 text-[var(--pearl-accent)]" />
+                  <span>
+                    {saveFeedback === 'saving'
+                      ? 'Saving…'
+                      : saveFeedback === 'saved'
+                        ? 'Saved'
+                        : 'Save'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setWorkspaceModalOpen(true)}
+                  className="pearl-glass-cell inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
+                >
+                  <Globe className="w-3.5 h-3.5 text-[var(--pearl-accent)]" />
+                  <span>Workspaces &amp; URLs</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetAll}
+                  className="pearl-glass-cell inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white text-xs font-semibold text-[var(--pearl-ink)] whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[var(--pearl-accent)]" />
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Quick Presets Bar */}
+            <div
+              id="presets"
+              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 pt-2 border-t border-white/75"
+            >
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleLoadPreset(preset)}
+                  className="pearl-glass-cell text-left px-3.5 py-2 rounded-2xl hover:bg-white transition-all"
+                >
+                  <span className="block text-xs font-bold text-[var(--pearl-ink)] truncate">
+                    {preset.title}
+                  </span>
+                  <span className="block text-[11px] text-[var(--pearl-muted)] truncate">
+                    {preset.subtitle}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Main 2-Column Frosted Windows */}
+          <section
+            id="calculator"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start relative"
+          >
+            {/* Left Main Frosted Calculator Window */}
+            <div className="lg:col-span-7 relative">
+              {/* Floating Mermaid Corner Stickers */}
+              {isStickerPinned('tail') && (
+                <div className="hidden md:block absolute -left-6 -bottom-6 z-20 pointer-events-none float-sticker-a">
+                  <StickerArtwork
+                    sticker={getSticker('tail')}
+                    sizeClass="w-16 h-16"
+                    className="-rotate-12"
+                  />
+                </div>
+              )}
+
+              <div className="pearl-window rounded-[30px] overflow-visible relative">
+                {/* Floating Top-Right Pearl Shell Corner Sticker */}
+                <div className="hidden sm:block absolute -right-4 -top-5 z-20 pointer-events-none float-sticker-a">
+                  <PearlShellSvg className="w-16 h-14 rotate-12" />
+                </div>
+
+                {/* macOS Frosted Window Header */}
+                <div className="rounded-t-[28px] px-5 pt-3.5 pb-4 bg-gradient-to-b from-[#BEEFF8]/85 via-[#ECFCFF]/85 to-[#C5F1FA]/85 border-b border-white/85 relative overflow-hidden">
+                  <div className="flex items-center justify-between">
+                    <WindowDots />
+                    <span className="text-[11px] font-semibold text-[var(--pearl-muted)]">
+                      Mermaid Pearl
+                    </span>
+                    <span className="w-10" aria-hidden="true" />
+                  </div>
+
+                  <div className="mt-1 text-center">
+                    <div className="inline-flex items-center gap-2">
+                      <ThemeHeartIcon className="w-5 h-5" />
+                      <span className="font-display text-3xl sm:text-4xl font-bold leading-none text-[#0C87A1]">
+                        Pearl CRF
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-[var(--pearl-muted)]">
+                      ♡ CRF Video Bitrate Calculator ♡
+                    </p>
+                  </div>
+                </div>
+
+                {/* Window Body */}
+                <div className="p-5 sm:p-6 space-y-5">
+                  {/* Calculator Top Controls: Target Bitrate + Glossy Calculate/Copy Button */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <ThemeHeartIcon className="w-4 h-4" />
+                        <h2 className="text-sm font-bold text-[var(--pearl-ink)]">Calculator</h2>
+                      </div>
+
+                      <div
+                        role="group"
+                        aria-label="Calculation mode"
+                        className="pearl-glass-cell inline-flex items-center p-0.5 rounded-full"
+                      >
+                        {(
+                          [
+                            { id: 'trend', label: 'Trend + Anchor' },
+                            { id: 'table', label: 'From Table' },
+                            { id: 'blend', label: 'Blended Fit' },
+                          ] as const
+                        ).map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setMode(tab.id)}
+                            className={`px-3 py-1 text-[11px] font-bold rounded-full transition-colors whitespace-nowrap ${
+                              mode === tab.id
+                                ? 'bg-white text-[var(--pearl-ink)] shadow-xs'
+                                : 'text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)]'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label
+                        htmlFor="target-bitrate-input"
+                        className="text-xs font-bold text-[var(--pearl-ink)] whitespace-nowrap"
+                      >
+                        Target Bitrate (kbps)
+                      </label>
                       <input
                         id="target-bitrate-input"
                         type="text"
@@ -953,172 +1107,138 @@ export default function App() {
                         onFocus={() => setFocusTarget({ kind: 'target' })}
                         onChange={(e) => setTargetBitrate(e.target.value)}
                         placeholder="980"
-                        className={`w-full sm:max-w-[220px] px-4 py-2.5 rounded-xl border font-mono text-2xl font-semibold text-[#173B50] tabular-nums bg-[#F4FBFC] focus:outline-none focus:ring-2 focus:ring-[#0B91AA]/25 focus:border-[#0B91AA] ${
-                          focusTarget.kind === 'target' ? 'border-[#0B91AA]' : 'border-[#C9E5EB]'
+                        className={`pearl-glass-cell flex-1 min-w-[130px] max-w-[190px] px-4 py-2 rounded-xl font-mono text-lg font-bold text-[var(--pearl-ink)] tabular-nums focus:outline-none ${
+                          focusTarget.kind === 'target' ? 'ring-2 ring-[var(--pearl-accent)]' : ''
                         }`}
                       />
-                      <span className="text-sm font-mono font-medium text-[#557184]">kbps</span>
-                    </div>
-                  </div>
-
-                  {/* Mode Segmented Control */}
-                  <div className="flex flex-col sm:items-end gap-1.5">
-                    <span className="text-xs font-medium text-[#557184]">Calculation Mode</span>
-                    <div
-                      role="group"
-                      aria-label="Calculation mode"
-                      className="inline-flex items-center p-1 rounded-xl bg-[#EAF5F8] border border-[#C9E5EB]"
-                    >
-                      {(
-                        [
-                          { id: 'trend', label: 'Trend + Anchor' },
-                          { id: 'table', label: 'From Table' },
-                          { id: 'blend', label: 'Blended Fit' },
-                        ] as const
-                      ).map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setMode(tab.id)}
-                          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA] ${
-                            mode === tab.id
-                              ? 'bg-white text-[#173B50] shadow-xs'
-                              : 'text-[#557184] hover:text-[#173B50]'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pearlescent Mermaid LCD Readout */}
-                <div className="rounded-2xl bg-gradient-to-br from-[#E6F7F8] via-[#F0F8FA] to-[#EAF8FA] p-5">
-                  {solution.valid && solution.recommendedCrf !== null ? (
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                          <div className="text-xs font-medium text-[#315A70]">
-                            Recommended Exact CRF
-                          </div>
-                          <div className="flex items-baseline gap-3 mt-1">
-                            <span className="font-display text-4xl sm:text-5xl font-bold text-[#173B50] font-mono tabular-nums">
-                              {solution.recommendedCrf.toFixed(2)}
-                            </span>
-                            <span className="text-sm font-mono text-[#0B91AA] font-semibold tabular-nums">
-                              for {Math.round(numericTargetBitrate).toLocaleString()} kbps
-                            </span>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopy(`--crf ${solution.recommendedCrf!.toFixed(2)}`)
+                      <button
+                        type="button"
+                        disabled={!solution.valid || solution.recommendedCrf === null}
+                        onClick={() => {
+                          if (solution.recommendedCrf !== null) {
+                            handleCopy(`--crf ${solution.recommendedCrf.toFixed(2)}`);
                           }
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E9DB2] hover:bg-[#087F93] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#173B50]"
-                        >
-                          {copiedText === `--crf ${solution.recommendedCrf.toFixed(2)}` ? (
+                        }}
+                        className="glossy-cta-mermaid text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap disabled:opacity-50"
+                      >
+                        {solution.recommendedCrf !== null &&
+                        copiedText === `--crf ${solution.recommendedCrf.toFixed(2)}` ? (
+                          <>
                             <Check className="w-4 h-4" />
-                          ) : (
-                            <Copy className="w-4 h-4" />
-                          )}
-                          <span>
-                            {copiedText === `--crf ${solution.recommendedCrf.toFixed(2)}`
-                              ? 'Copied --crf'
-                              : `Copy --crf ${solution.recommendedCrf.toFixed(2)}`}
+                            <span>Copied --crf {solution.recommendedCrf.toFixed(2)}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-4 h-4" />
+                            <span>
+                              {solution.valid && solution.recommendedCrf !== null
+                                ? `Copy --crf ${solution.recommendedCrf.toFixed(2)}`
+                                : 'Calculate'}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Luminous Result Split Banner */}
+                  <div className="relative rounded-[24px] bg-gradient-to-r from-[#BCEFF8]/70 via-[#E7FAFD]/85 to-[#C5F2FA]/75 border-2 border-white/95 px-5 py-4 shadow-[0_10px_24px_-8px_var(--pearl-shadow)]">
+                    {solution.valid && solution.recommendedCrf !== null ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                          <div className="text-center sm:pr-4 sm:border-r border-white/80">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--pearl-ink)]">
+                              <span aria-hidden="true">☆</span>
+                              <span>Suggested CRF</span>
+                            </div>
+                            <div className="mt-0.5 font-mono text-4xl font-bold tabular-nums leading-tight text-[#0C87A1]">
+                              {solution.recommendedCrf.toFixed(2)}
+                            </div>
+                          </div>
+
+                          <div className="text-center">
+                            <div className="text-xs font-bold text-[var(--pearl-ink)]">
+                              Target Bitrate
+                            </div>
+                            <div className="mt-1 font-mono text-lg font-bold text-[var(--pearl-ink)] tabular-nums">
+                              ~ {Math.round(numericTargetBitrate).toLocaleString()} kbps
+                            </div>
+                            <div className="mt-0.5 font-mono text-xs font-semibold text-[var(--pearl-accent-deep)] tabular-nums">
+                              {solution.stepRangeSummary ??
+                                `+${(solution.effectivePercentPerMinusOneCrf ?? 0).toFixed(2)}%`}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-2.5 border-t border-white/75 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs">
+                          <span className="font-mono font-semibold text-[var(--pearl-ink)] tabular-nums">
+                            Integer: CRF {solution.nearestIntegerCrf} (
+                            {Math.round(solution.nearestIntegerBitrate ?? 0).toLocaleString()} kbps)
                           </span>
+                          <span className="font-mono font-semibold text-[var(--pearl-muted)] tabular-nums">
+                            0.5 Step: CRF {solution.nearestHalfCrf?.toFixed(1)} (
+                            {Math.round(solution.nearestHalfBitrate ?? 0).toLocaleString()} kbps)
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-2">
+                        <p className="text-sm font-bold text-[var(--pearl-ink)]">
+                          Ready to solve target CRF
+                        </p>
+                        <p className="text-xs text-[var(--pearl-muted)] mt-1">
+                          {solution.errorReason}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Section 1: CRF / Bitrate Anchors */}
+                  <div className="space-y-3 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-[var(--pearl-ink)]">
+                          CRF / Bitrate Anchors
+                        </h3>
+                        <p className="text-xs text-[var(--pearl-muted)]">
+                          Enter each test encode&apos;s number, CRF value, and bitrate in kbps.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSortRows}
+                          className="pearl-glass-cell inline-flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-white text-xs font-bold text-[var(--pearl-ink)]"
+                        >
+                          <ArrowUpDown className="w-3.5 h-3.5 text-[var(--pearl-accent)]" />
+                          <span>Sort</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleAddRow}
+                          aria-label="Add CRF anchor row"
+                          className="glossy-cta-mermaid text-white w-8 h-8 rounded-full flex items-center justify-center"
+                          title="Add Row"
+                        >
+                          <Plus className="w-4 h-4" />
                         </button>
                       </div>
-
-                      <div className="pt-3 border-t border-[#E6D7E8] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                        <div>
-                          <span className="block text-[#557184]">Nearest Integer CRF</span>
-                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#173B50] tabular-nums">
-                            CRF {solution.nearestIntegerCrf} ·{' '}
-                            {Math.round(solution.nearestIntegerBitrate ?? 0).toLocaleString()} kbps
-                          </span>
-                        </div>
-                        <div>
-                          <span className="block text-[#557184]">Nearest 0.5 Step</span>
-                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#173B50] tabular-nums">
-                            CRF {solution.nearestHalfCrf?.toFixed(1)} ·{' '}
-                            {Math.round(solution.nearestHalfBitrate ?? 0).toLocaleString()} kbps
-                          </span>
-                        </div>
-                        <div>
-                          <span className="block text-[#557184]">Exact Step Amounts</span>
-                          <span className="mt-0.5 block font-mono font-semibold text-sm text-[#0E9DB2] tabular-nums">
-                            {solution.stepRangeSummary ??
-                              `+${(solution.effectivePercentPerMinusOneCrf ?? 0).toFixed(2)}%`}
-                          </span>
-                        </div>
-                      </div>
                     </div>
-                  ) : (
-                    <div className="py-2">
-                      <p className="text-sm font-semibold text-[#173B50]">
-                        Ready to solve target CRF
-                      </p>
-                      <p className="text-xs text-[#557184] mt-1">{solution.errorReason}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
 
-              {/* Section 2: Measured CRF, Bitrate & Number Table */}
-              <div className="p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-[#173B50]">
-                      01. Measured CRF &amp; Bitrate Entries
-                    </h2>
-                    <p className="text-xs text-[#557184] mt-0.5">
-                      Type each test encode&apos;s entry number, CRF value, and bitrate in kbps.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSortRows}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
-                    >
-                      <ArrowUpDown className="w-3.5 h-3.5 text-[#0B91AA]" />
-                      <span>Sort CRF</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleAddRow}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] text-xs font-semibold text-[#0E6478] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add Row</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-[#DDEEF2] text-[11px] font-semibold text-[#557184]">
-                        <th className="py-2 pr-2 w-20">Number</th>
-                        <th className="py-2 px-2 w-28">CRF</th>
-                        <th className="py-2 px-2 w-36">Bitrate (kbps)</th>
-                        <th className="py-2 px-2 text-right">Measured Slope</th>
-                        <th className="py-2 pl-2 w-10 text-right">
-                          <span className="sr-only">Remove</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E5F1F4]">
+                    <div className="space-y-2">
                       {rows.map((row) => {
                         const isAnchorSelected =
                           solution.primaryAnchor && solution.primaryAnchor.id === row.id;
                         const slopeLabel = rowStepPercents.get(row.id) ?? '—';
                         return (
-                          <tr key={row.id} className="group hover:bg-[#F4FBFC]">
-                            <td className="py-2 pr-2">
+                          <div
+                            key={row.id}
+                            className="pearl-glass-cell rounded-2xl p-2.5 grid grid-cols-12 gap-2 items-center"
+                          >
+                            <div className="col-span-3 sm:col-span-2">
+                              <span className="block text-[10px] font-bold text-[var(--pearl-muted)] mb-0.5">
+                                Number
+                              </span>
                               <input
                                 type="text"
                                 aria-label={`Entry number for row ${row.labelNumber}`}
@@ -1133,11 +1253,15 @@ export default function App() {
                                 onChange={(e) =>
                                   handleUpdateRow(row.id, 'labelNumber', e.target.value)
                                 }
-                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] bg-white font-mono text-xs text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
+                                className="w-full px-2.5 py-1.5 rounded-xl bg-white/95 border border-white text-center font-mono text-xs font-bold text-[var(--pearl-ink)] tabular-nums focus:outline-none"
                                 placeholder="#"
                               />
-                            </td>
-                            <td className="py-2 px-2">
+                            </div>
+
+                            <div className="col-span-4 sm:col-span-3">
+                              <span className="block text-[10px] font-bold text-[var(--pearl-muted)] mb-0.5">
+                                CRF
+                              </span>
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1147,11 +1271,15 @@ export default function App() {
                                   setFocusTarget({ kind: 'row', rowId: row.id, field: 'crf' })
                                 }
                                 onChange={(e) => handleUpdateRow(row.id, 'crf', e.target.value)}
-                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] bg-white font-mono text-sm font-semibold text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
+                                className="w-full px-2.5 py-1.5 rounded-xl bg-white/95 border border-white text-center font-mono text-sm font-bold text-[var(--pearl-ink)] tabular-nums focus:outline-none"
                                 placeholder="23"
                               />
-                            </td>
-                            <td className="py-2 px-2">
+                            </div>
+
+                            <div className="col-span-5 sm:col-span-4">
+                              <span className="block text-[10px] font-bold text-[var(--pearl-muted)] mb-0.5">
+                                Bitrate (kbps)
+                              </span>
                               <input
                                 type="text"
                                 inputMode="decimal"
@@ -1161,363 +1289,369 @@ export default function App() {
                                   setFocusTarget({ kind: 'row', rowId: row.id, field: 'bitrate' })
                                 }
                                 onChange={(e) => handleUpdateRow(row.id, 'bitrate', e.target.value)}
-                                className="w-full px-2.5 py-1.5 rounded-lg border border-[#C9E5EB] bg-white font-mono text-sm font-semibold text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
+                                className="w-full px-2.5 py-1.5 rounded-xl bg-white/95 border border-white text-center font-mono text-sm font-bold text-[var(--pearl-ink)] tabular-nums focus:outline-none"
                                 placeholder="860"
                               />
-                            </td>
-                            <td className="py-2 px-2 text-right font-mono text-xs tabular-nums text-[#315A70] whitespace-nowrap">
-                              {slopeLabel}
-                              {isAnchorSelected && rows.length > 1 ? ' · Primary' : ''}
-                            </td>
-                            <td className="py-2 pl-2 text-right">
+                            </div>
+
+                            <div className="col-span-12 sm:col-span-3 flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-4">
+                              <span className="font-mono text-[11px] font-semibold text-[var(--pearl-muted)] tabular-nums truncate">
+                                {slopeLabel}
+                                {isAnchorSelected && rows.length > 1 ? ' · Primary' : ''}
+                              </span>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveRow(row.id)}
                                 aria-label={`Delete row ${row.labelNumber}`}
-                                className="p-1.5 rounded-lg text-[#557184] hover:text-[#087F93] hover:bg-[#EAF8FA] transition-colors focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
+                                className="p-1.5 rounded-full text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)] hover:bg-white transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Section 3: Trend Text Parser (Type / Paste) */}
-              <div id="trend-parser" className="p-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-[#173B50]">
-                      02. Bitrate Percentage Trend Notes
-                    </h2>
-                    <p className="text-xs text-[#557184] mt-0.5">
-                      Lowering CRF adds bitrate (e.g. CRF 23 → 22 adds +12%). Paste notes or Up &amp;
-                      Down tables (bitrates column is ignored).
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setInvertStandaloneDecrease((v) => !v)}
-                      className="px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#F2FAFC] text-xs font-semibold text-[#173B50] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
-                      title="Flip how standalone percentage decreases without a CRF range are interpreted"
-                    >
-                      Flip +/- Slope
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTrendText('')}
-                      className="px-3 py-1.5 rounded-xl border border-[#C9E5EB] bg-white hover:bg-[#EAF8FA] text-xs font-semibold text-[#557184] hover:text-[#087F93] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0B91AA]"
-                    >
-                      Clear Text
-                    </button>
-                  </div>
-                </div>
-
-                <textarea
-                  value={trendText}
-                  onChange={(e) => setTrendText(e.target.value)}
-                  rows={5}
-                  aria-label="Paste or type CRF percentage trend notes"
-                  placeholder={
-                    'Paste text or comparison tables:\n12% increase at crf 23 to 22\n\nOr paste a table:\nComparison | Bitrates | Down (%) | Up (%)\nSet 1 ↔ 2 | 807.79 ↔ 704.83 | 12.75 | 14.61'
-                  }
-                  className="w-full rounded-xl border border-[#C9E5EB] bg-[#FEFCFF] px-4 py-3 font-mono text-xs sm:text-sm text-[#173B50] placeholder:text-[#7895A3] focus:outline-none focus:ring-2 focus:ring-[#0B91AA]/20 focus:border-[#0B91AA]"
-                />
-
-                {/* Live Parsed Trend Breakdown */}
-                <div className="space-y-2.5">
-                  {parsedTrend.rules.length > 0 ? (
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#315A70]">
-                          Parsed Exact Rules ({parsedTrend.rules.length})
-                        </span>
-
-                        {parsedTrend.rules.length > 1 && (
-                          <div className="flex flex-wrap items-center gap-2">
-                            {parsedTrend.rules.some((r) => r.fromCrf === null) && (
-                              <label className="inline-flex items-center gap-1.5 text-xs text-[#557184]">
-                                <span>Set 1 = CRF</span>
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  value={setStartCrf}
-                                  onChange={(e) => setSetStartCrf(e.target.value)}
-                                  placeholder="Auto"
-                                  className="w-14 px-2 py-1 rounded-lg border border-[#C9E5EB] bg-white font-mono text-xs text-[#173B50] tabular-nums focus:outline-none focus:border-[#0B91AA]"
-                                />
-                              </label>
-                            )}
-                            <div
-                              role="group"
-                              aria-label="Step application mode"
-                              className="inline-flex items-center p-0.5 rounded-lg bg-[#EAF5F8] border border-[#C9E5EB]"
-                            >
-                              <button
-                                type="button"
-                                onClick={() => setApplyMethod('exact')}
-                                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
-                                  applyMethod === 'exact'
-                                    ? 'bg-white text-[#173B50] shadow-xs'
-                                    : 'text-[#557184] hover:text-[#173B50]'
-                                }`}
-                              >
-                                Exact Steps
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setApplyMethod('average')}
-                                className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap ${
-                                  applyMethod === 'average'
-                                    ? 'bg-white text-[#173B50] shadow-xs'
-                                    : 'text-[#557184] hover:text-[#173B50]'
-                                }`}
-                              >
-                                Average %
-                              </button>
                             </div>
                           </div>
-                        )}
-                      </div>
-
-                      <ul className="space-y-1">
-                        {parsedTrend.rules.map((rule) => (
-                          <li
-                            key={rule.id}
-                            className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 px-3 rounded-lg bg-[#F0F8FA] text-[#173B50]"
-                          >
-                            <span className="font-mono font-medium">{rule.displayLabel}</span>
-                            <span className="font-mono text-[#0E9DB2] font-semibold tabular-nums">
-                              {rule.exactBadgeText}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-[#557184]">
-                      No percentage trend detected yet. Try pasting{' '}
-                      <span className="font-mono text-[#173B50]">
-                        12% increase at crf 23 to 22
-                      </span>{' '}
-                      or an Up &amp; Down percentage table.
-                    </p>
-                  )}
-
-                  {(parsedTrend.detectedAnchors.length > 0 ||
-                    parsedTrend.detectedTargetBitrate !== null) && (
-                    <div className="pt-2 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="text-[#557184]">Detected in pasted text:</span>
-                      {parsedTrend.detectedAnchors.map((a, idx) => (
-                        <button
-                          key={`${a.crf}-${idx}`}
-                          type="button"
-                          onClick={() => applyDetectedAnchor(a.crf, a.bitrate)}
-                          className="px-2.5 py-1 rounded-lg bg-[#E6F7F8] border border-[#A9DCE4] hover:bg-[#D9F2F5] font-mono font-semibold text-[#0B6677]"
-                        >
-                          Apply CRF {a.crf} = {a.bitrate} kbps
-                        </button>
-                      ))}
-                      {parsedTrend.detectedTargetBitrate !== null && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setTargetBitrate(String(parsedTrend.detectedTargetBitrate))
-                          }
-                          className="px-2.5 py-1 rounded-lg bg-[#EAF8FA] border border-[#B9E1E9] hover:bg-[#DDF3F7] font-mono font-semibold text-[#087F93]"
-                        >
-                          Set Target {parsedTrend.detectedTargetBitrate} kbps
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  {parsedTrend.unparsedSegments.length > 0 && (
-                    <p className="text-xs text-[#9C5C1E]">
-                      Ignored lines without percentages:{' '}
-                      {parsedTrend.unparsedSegments.join(' · ')}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Tactile Keypad + Curve + CRF Ladder */}
-          <div className="lg:col-span-5 space-y-7 relative">
-            {isStickerPinned('shell') && (
-              <div className="hidden md:block absolute -right-5 -top-6 z-20 pointer-events-none float-sticker-a">
-                <StickerArtwork sticker={getSticker('shell')} sizeClass="w-16 h-16" className="rotate-12" />
-              </div>
-            )}
-
-            <CalculatorKeypad
-              activeField={activeFieldDescriptor}
-              onDigit={handleKeypadDigit}
-              onBackspace={handleKeypadBackspace}
-              onClearField={handleKeypadClear}
-              onNudgeTarget={handleNudgeTarget}
-              onCopyRecommended={() => {
-                if (solution.recommendedCrf !== null) {
-                  handleCopy(`--crf ${solution.recommendedCrf.toFixed(2)}`);
-                }
-              }}
-              copied={
-                solution.recommendedCrf !== null &&
-                copiedText === `--crf ${solution.recommendedCrf.toFixed(2)}`
-              }
-              canCopy={solution.valid && solution.recommendedCrf !== null}
-            />
-
-            <div className="relative">
-              {isStickerPinned('nautilus') && (
-                <div className="hidden md:block absolute -right-4 -top-5 z-20 pointer-events-none float-sticker-b">
-                  <StickerArtwork
-                    sticker={getSticker('nautilus')}
-                    sizeClass="w-14 h-14"
-                    className="-rotate-6"
-                  />
-                </div>
-              )}
-              <BitrateCurveChart
-                curvePoints={solution.curvePoints}
-                anchors={parsedValidAnchors}
-                recommendedCrf={solution.recommendedCrf}
-                targetBitrate={numericTargetBitrate}
-                valid={solution.valid}
-              />
-            </div>
-
-            {/* CRF Ladder Table */}
-            <div
-              id="crf-ladder"
-              className="relative rounded-[26px] bg-white/95 border border-[#C9E5EB] p-5 shadow-[0_10px_28px_rgba(139,77,128,0.07)]"
-            >
-              {isStickerPinned('seahorse') && (
-                <div className="hidden md:block absolute -right-5 -bottom-5 z-20 pointer-events-none float-sticker-a">
-                  <StickerArtwork
-                    sticker={getSticker('seahorse')}
-                    sizeClass="w-16 h-16"
-                    className="rotate-6"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <div>
-                  <h2 className="text-base font-bold text-[#173B50]">CRF Ladder</h2>
-                  <p className="text-xs text-[#557184]">
-                    Click any row to copy its <span className="font-mono">--crf</span> flag.
-                  </p>
-                </div>
-                {solution.valid && solution.nearestIntegerCrf !== null && (
-                  <span className="text-xs font-mono text-[#0B91AA] font-semibold tabular-nums">
-                    Closest: CRF {solution.nearestIntegerCrf}
-                  </span>
-                )}
-              </div>
-
-              {solution.valid && solution.ladder.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-[#DDEEF2] text-[11px] font-semibold text-[#557184]">
-                        <th className="py-2 pr-2">CRF</th>
-                        <th className="py-2 px-2 text-right">Predicted</th>
-                        <th className="py-2 px-2 text-right">Add (-1 CRF)</th>
-                        <th className="py-2 pl-2 text-right">vs Target</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E5F1F4] font-mono text-xs tabular-nums">
-                      {solution.ladder.map((pt) => {
-                        const cmd = `--crf ${pt.crf}`;
-                        const isCopied = copiedText === cmd;
-                        return (
-                          <tr
-                            key={pt.crf}
-                            onClick={() => handleCopy(cmd)}
-                            className={`cursor-pointer transition-colors ${
-                              pt.isNearestInteger
-                                ? 'bg-[#EAF8FA] font-semibold text-[#173B50]'
-                                : 'hover:bg-[#F4FBFC] text-[#173B50]'
-                            }`}
-                          >
-                            <td className="py-2 pr-2 whitespace-nowrap">
-                              <span>CRF {pt.crf}</span>
-                              {pt.isMeasuredAnchor && (
-                                <span className="ml-1.5 text-[10px] font-sans font-medium text-[#0E9DB2]">
-                                  · Anchor
-                                </span>
-                              )}
-                              {isCopied && (
-                                <span className="ml-1.5 text-[10px] font-sans font-semibold text-[#0B91AA]">
-                                  · Copied
-                                </span>
-                              )}
-                            </td>
-                            <td className="py-2 px-2 text-right whitespace-nowrap">
-                              {Math.round(pt.predictedBitrate).toLocaleString()} kbps
-                            </td>
-                            <td className="py-2 px-2 text-right text-[#557184] whitespace-nowrap">
-                              {pt.stepPercentFromHigherCrf !== null
-                                ? `+${Number(pt.stepPercentFromHigherCrf.toFixed(2))}%`
-                                : '—'}
-                            </td>
-                            <td
-                              className={`py-2 pl-2 text-right whitespace-nowrap ${
-                                pt.deltaFromTargetKbps >= 0 ? 'text-[#0E9DB2]' : 'text-[#087F93]'
-                              }`}
-                            >
-                              {pt.deltaFromTargetKbps >= 0 ? '+' : ''}
-                              {Math.round(pt.deltaFromTargetKbps)}k (
-                              {pt.deltaFromTargetPercent >= 0 ? '+' : ''}
-                              {pt.deltaFromTargetPercent.toFixed(1)}%)
-                            </td>
-                          </tr>
                         );
                       })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="py-8 text-center text-xs text-[#557184]">
-                  CRF ladder populates automatically once a valid anchor and trend are present.
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+                    </div>
+                  </div>
 
-        {/* Bottom Sticker Parade Ribbon (visible on all screen sizes!) */}
-        {pinnedStickers.length > 0 && (
-          <section
-            aria-label="Mermaid sticker collection"
-            className="pt-2 flex flex-wrap items-center justify-center gap-5"
-          >
-            {MERMAID_STICKERS.filter((s) => isStickerPinned(s.id)).map((sticker, idx) => (
-              <div
-                key={sticker.id}
-                className={idx % 2 === 0 ? 'float-sticker-a' : 'float-sticker-b'}
-              >
-                <StickerArtwork
-                  sticker={sticker}
-                  sizeClass="w-16 h-16 sm:w-20 sm:h-20"
-                  className={sticker.rotation}
+                  {/* Section 2: Trend Notes (with floating Starfish sticker) */}
+                  <div id="trend-parser" className="space-y-3 pt-2 relative">
+                    <div className="hidden sm:block absolute -right-5 top-4 z-20 pointer-events-none float-sticker-b">
+                      <StarfishSvg className="w-12 h-12 rotate-6" />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-[var(--pearl-ink)]">
+                          Trend Notes (Percentage &amp; Up/Down Tables)
+                        </h3>
+                        <p className="text-xs text-[var(--pearl-muted)]">
+                          Lowering CRF adds bitrate (CRF 23 → 22 adds +12%). Bitrates column in
+                          pasted tables is ignored.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 pr-6">
+                        <button
+                          type="button"
+                          onClick={() => setInvertStandaloneDecrease((v) => !v)}
+                          className="pearl-glass-cell px-3 py-1 rounded-full hover:bg-white text-[11px] font-bold text-[var(--pearl-ink)] whitespace-nowrap"
+                          title="Flip how standalone percentage decreases without a CRF range are interpreted"
+                        >
+                          Flip +/- Slope
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTrendText('')}
+                          className="pearl-glass-cell px-3 py-1 rounded-full hover:bg-white text-[11px] font-bold text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)] whitespace-nowrap"
+                        >
+                          Clear Text
+                        </button>
+                      </div>
+                    </div>
+
+                    <textarea
+                      value={trendText}
+                      onChange={(e) => setTrendText(e.target.value)}
+                      rows={4}
+                      aria-label="Paste or type CRF percentage trend notes"
+                      placeholder={
+                        'Add your trend notes or paste a Bitrate Change table:\n12% increase at crf 23 to 22\n\nComparison | Bitrates | Down (%) | Up (%)\nSet 1 ↔ 2 | 807.79 ↔ 704.83 | 12.75 | 14.61'
+                      }
+                      className="pearl-glass-cell w-full rounded-2xl px-4 py-3 font-mono text-xs sm:text-sm text-[var(--pearl-ink)] placeholder:text-[var(--pearl-muted)]/75 focus:outline-none"
+                    />
+
+                    {/* Parsed Exact Rules Breakdown */}
+                    <div className="space-y-2">
+                      {parsedTrend.rules.length > 0 ? (
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-[var(--pearl-ink)]">
+                              Parsed Exact Rules ({parsedTrend.rules.length})
+                            </span>
+
+                            {parsedTrend.rules.length > 1 && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                {parsedTrend.rules.some((r) => r.fromCrf === null) && (
+                                  <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--pearl-muted)]">
+                                    <span>Set 1 = CRF</span>
+                                    <input
+                                      type="text"
+                                      inputMode="decimal"
+                                      value={setStartCrf}
+                                      onChange={(e) => setSetStartCrf(e.target.value)}
+                                      placeholder="Auto"
+                                      className="pearl-glass-cell w-14 px-2 py-1 rounded-lg font-mono text-xs text-[var(--pearl-ink)] tabular-nums focus:outline-none"
+                                    />
+                                  </label>
+                                )}
+                                <div
+                                  role="group"
+                                  aria-label="Step application mode"
+                                  className="pearl-glass-cell inline-flex items-center p-0.5 rounded-full"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setApplyMethod('exact')}
+                                    className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition-colors whitespace-nowrap ${
+                                      applyMethod === 'exact'
+                                        ? 'bg-white text-[var(--pearl-ink)] shadow-xs'
+                                        : 'text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)]'
+                                    }`}
+                                  >
+                                    Exact Steps
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setApplyMethod('average')}
+                                    className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition-colors whitespace-nowrap ${
+                                      applyMethod === 'average'
+                                        ? 'bg-white text-[var(--pearl-ink)] shadow-xs'
+                                        : 'text-[var(--pearl-muted)] hover:text-[var(--pearl-ink)]'
+                                    }`}
+                                  >
+                                    Average %
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          <ul className="space-y-1.5">
+                            {parsedTrend.rules.map((rule) => (
+                              <li
+                                key={rule.id}
+                                className="pearl-glass-cell flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 px-3 rounded-xl text-[var(--pearl-ink)]"
+                              >
+                                <span className="font-mono font-semibold">{rule.displayLabel}</span>
+                                <span className="font-mono font-bold text-[var(--pearl-accent)] tabular-nums">
+                                  {rule.exactBadgeText}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-[var(--pearl-muted)]">
+                          No percentage trend detected yet. Try pasting{' '}
+                          <span className="font-mono font-semibold text-[var(--pearl-ink)]">
+                            12% increase at crf 23 to 22
+                          </span>{' '}
+                          or an Up &amp; Down percentage table.
+                        </p>
+                      )}
+
+                      {(parsedTrend.detectedAnchors.length > 0 ||
+                        parsedTrend.detectedTargetBitrate !== null) && (
+                        <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
+                          <span className="text-[var(--pearl-muted)]">Detected in text:</span>
+                          {parsedTrend.detectedAnchors.map((a, idx) => (
+                            <button
+                              key={`${a.crf}-${idx}`}
+                              type="button"
+                              onClick={() => applyDetectedAnchor(a.crf, a.bitrate)}
+                              className="pearl-glass-cell px-2.5 py-1 rounded-full hover:bg-white font-mono font-bold text-[var(--pearl-ink)]"
+                            >
+                              Apply CRF {a.crf} = {a.bitrate} kbps
+                            </button>
+                          ))}
+                          {parsedTrend.detectedTargetBitrate !== null && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setTargetBitrate(String(parsedTrend.detectedTargetBitrate))
+                              }
+                              className="pearl-glass-cell px-2.5 py-1 rounded-full hover:bg-white font-mono font-bold text-[var(--pearl-accent)]"
+                            >
+                              Set Target {parsedTrend.detectedTargetBitrate} kbps
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {parsedTrend.unparsedSegments.length > 0 && (
+                        <p className="text-xs text-[#9C5C1E]">
+                          Ignored lines without percentages:{' '}
+                          {parsedTrend.unparsedSegments.join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Frosted Keypad + Bitrate Curve + CRF Ladder Windows */}
+            <div className="lg:col-span-5 space-y-6 relative">
+              <div className="relative">
+                {isStickerPinned('shell') && (
+                  <div className="hidden md:block absolute -right-4 -top-5 z-20 pointer-events-none float-sticker-a">
+                    <StickerArtwork
+                      sticker={getSticker('shell')}
+                      sizeClass="w-14 h-14"
+                      className="rotate-12"
+                    />
+                  </div>
+                )}
+                <CalculatorKeypad
+                  activeField={activeFieldDescriptor}
+                  onDigit={handleKeypadDigit}
+                  onBackspace={handleKeypadBackspace}
+                  onClearField={handleKeypadClear}
+                  onNudgeTarget={handleNudgeTarget}
+                  onCopyRecommended={() => {
+                    if (solution.recommendedCrf !== null) {
+                      handleCopy(`--crf ${solution.recommendedCrf.toFixed(2)}`);
+                    }
+                  }}
+                  copied={
+                    solution.recommendedCrf !== null &&
+                    copiedText === `--crf ${solution.recommendedCrf.toFixed(2)}`
+                  }
+                  canCopy={solution.valid && solution.recommendedCrf !== null}
                 />
               </div>
-            ))}
-          </section>
-        )}
-      </main>
 
-      <footer className="border-t border-[#C6E3E9] bg-white/75 mt-8">
-        <div className="max-w-[1260px] mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#557184]">
-          <span>PearlCRF · Mermaid Ocean Sticker Calculator</span>
+              <div className="relative">
+                <div className="hidden md:block absolute -right-5 -bottom-4 z-20 pointer-events-none float-sticker-b">
+                  <CoralSeahorseSvg className="w-20 h-24" />
+                </div>
+                <BitrateCurveChart
+                  curvePoints={solution.curvePoints}
+                  anchors={parsedValidAnchors}
+                  recommendedCrf={solution.recommendedCrf}
+                  targetBitrate={numericTargetBitrate}
+                  valid={solution.valid}
+                />
+              </div>
+
+              {/* Frosted CRF Ladder Window */}
+              <div id="crf-ladder" className="pearl-window rounded-[28px] overflow-visible relative">
+                {isStickerPinned('nautilus') && (
+                  <div className="hidden md:block absolute -right-4 -bottom-4 z-20 pointer-events-none float-sticker-a">
+                    <StickerArtwork
+                      sticker={getSticker('nautilus')}
+                      sizeClass="w-14 h-14"
+                      className="rotate-6"
+                    />
+                  </div>
+                )}
+
+                <div className="rounded-t-[26px] px-4 py-2.5 bg-gradient-to-r from-[#BEEFF8]/85 via-[#ECFCFF]/85 to-[#C5F1FA]/85 border-b border-white/80 flex items-center justify-between gap-2">
+                  <WindowDots />
+                  <span className="text-xs font-bold tracking-tight text-[var(--pearl-ink)]">
+                    CRF Ladder
+                  </span>
+                  {solution.valid && solution.nearestIntegerCrf !== null ? (
+                    <span className="text-[11px] font-mono font-bold text-[var(--pearl-accent-deep)] tabular-nums">
+                      Closest: {solution.nearestIntegerCrf}
+                    </span>
+                  ) : (
+                    <span className="w-10" aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="p-4 sm:p-5">
+                  <p className="text-xs text-[var(--pearl-muted)] mb-2.5">
+                    Click any row to copy its <span className="font-mono font-semibold">--crf</span>{' '}
+                    flag.
+                  </p>
+
+                  {solution.valid && solution.ladder.length > 0 ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-white/80 text-[11px] font-bold text-[var(--pearl-muted)]">
+                            <th className="py-2 pr-2">CRF</th>
+                            <th className="py-2 px-2 text-right">Predicted</th>
+                            <th className="py-2 px-2 text-right">Add (-1)</th>
+                            <th className="py-2 pl-2 text-right">vs Target</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/65 font-mono text-xs tabular-nums">
+                          {solution.ladder.map((pt) => {
+                            const cmd = `--crf ${pt.crf}`;
+                            const isCopied = copiedText === cmd;
+                            return (
+                              <tr
+                                key={pt.crf}
+                                onClick={() => handleCopy(cmd)}
+                                className={`cursor-pointer transition-colors ${
+                                  pt.isNearestInteger
+                                    ? 'bg-white/85 font-bold text-[var(--pearl-ink)]'
+                                    : 'hover:bg-white/60 text-[var(--pearl-ink)]'
+                                }`}
+                              >
+                                <td className="py-2 pr-2 whitespace-nowrap">
+                                  <span>CRF {pt.crf}</span>
+                                  {pt.isMeasuredAnchor && (
+                                    <span className="ml-1.5 text-[10px] font-sans font-bold text-[var(--pearl-accent)]">
+                                      · Anchor
+                                    </span>
+                                  )}
+                                  {isCopied && (
+                                    <span className="ml-1.5 text-[10px] font-sans font-bold text-[var(--pearl-accent-deep)]">
+                                      · Copied
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-2 text-right whitespace-nowrap">
+                                  {Math.round(pt.predictedBitrate).toLocaleString()} kbps
+                                </td>
+                                <td className="py-2 px-2 text-right text-[var(--pearl-muted)] whitespace-nowrap">
+                                  {pt.stepPercentFromHigherCrf !== null
+                                    ? `+${Number(pt.stepPercentFromHigherCrf.toFixed(2))}%`
+                                    : '—'}
+                                </td>
+                                <td className="py-2 pl-2 text-right text-[var(--pearl-accent-deep)] whitespace-nowrap">
+                                  {pt.deltaFromTargetKbps >= 0 ? '+' : ''}
+                                  {Math.round(pt.deltaFromTargetKbps)}k (
+                                  {pt.deltaFromTargetPercent >= 0 ? '+' : ''}
+                                  {pt.deltaFromTargetPercent.toFixed(1)}%)
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="py-6 text-center text-xs text-[var(--pearl-muted)]">
+                      CRF ladder populates automatically once a valid anchor and trend are present.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Floating Sticker Parade Ribbon */}
+          {pinnedStickers.length > 0 && (
+            <section
+              aria-label="Mermaid sticker collection"
+              className="pt-3 pb-2 flex flex-wrap items-center justify-center gap-5"
+            >
+              {MERMAID_STICKERS.filter((s) => isStickerPinned(s.id)).map((sticker, idx) => (
+                <div
+                  key={sticker.id}
+                  className={idx % 2 === 0 ? 'float-sticker-a' : 'float-sticker-b'}
+                >
+                  <StickerArtwork
+                    sticker={sticker}
+                    sizeClass="w-14 h-14 sm:w-16 sm:h-16"
+                    className={sticker.rotation}
+                  />
+                </div>
+              ))}
+            </section>
+          )}
+        </main>
+      </div>
+
+      <footer className="relative z-20 border-t border-white/75 bg-white/45 backdrop-blur-md mt-4">
+        <div className="max-w-[1380px] mx-auto px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--pearl-muted)]">
+          <span className="font-semibold text-[var(--pearl-ink)]">
+            Pearl CRF · Mermaid Pearl Sticker Calculator
+          </span>
           <span className="font-mono tabular-nums">
             Formula: CRF = CRF₀ − ln(Target / Bitrate₀) / ln(StepFactor)
           </span>
